@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Users | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/manageUsers.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">☰ Menu</label>
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+      <ul>
+        <li><a href="adminDashboard.html">Dashboard</a></li>
+        <li><a href="manageUsers.html" class="active">Manage Users</a></li>
+        <li><a href="ManageMedicines.html">Manage Medicines</a></li>
+        <li><a href="managePharmacies.html">Manage Pharmacies</a></li>
+        <li><a href="adreport.html">Reports</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-content">
+      <header class="dashboard-header">
+        <h1>Manage Users</h1>
+        <p>View, create, and manage user accounts in the system.</p>
+      </header>
+      <section class="create-user-section">
+        <button class="add-btn" id="addUserBtn">+ Add New User</button>
+      </section>
+      <div id="createUserModal" class="modal">
+        <div class="modal-content">
+          <span class="close">&times;</span>
+          <h2>Create New User</h2>
+          <form id="createUserForm">
+            <div class="form-row">
+              <div class="form-group"><label for="firstName">First Name</label><input type="text" id="firstName" name="firstName" placeholder="Enter first name" required></div>
+              <div class="form-group"><label for="lastName">Last Name</label><input type="text" id="lastName" name="lastName" placeholder="Enter last name" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="userEmail">Email Address</label><input type="email" id="userEmail" name="userEmail" placeholder="user@example.com" required></div>
+              <div class="form-group"><label for="userPhone">Phone Number</label><input type="tel" id="userPhone" name="userPhone" placeholder="+255 7XXXXXXXX" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label for="userRole">User Role</label><select id="userRole" name="userRole" required><option value="">Select Role</option><option value="Patient">Patient</option><option value="Pharmacist">Pharmacist</option><option value="Delivery Person">Delivery Person</option><option value="Pharmacy Owner">Pharmacy Owner</option><option value="Admin">Admin</option></select></div>
+              <div class="form-group"><label for="userStatus">Status</label><select id="userStatus" name="userStatus" required><option value="Active">Active</option><option value="Pending">Pending</option><option value="Inactive">Inactive</option><option value="Suspended">Suspended</option></select></div>
+            </div>
+            <div class="form-group"><label for="userPassword">Password</label><input type="password" id="userPassword" name="userPassword" placeholder="Create password"></div>
+            <div class="form-actions"><button type="submit" class="btn-submit">Create User</button><button type="button" class="btn-cancel" id="cancelBtn">Cancel</button></div>
+          </form>
+        </div>
+      </div>
+      <section class="users-section">
+        <h2>All Users</h2>
+        <div class="filter-search"><input type="text" id="searchInput" placeholder="Search users by name or email..."><select id="roleFilter"><option value="">All Roles</option><option value="Patient">Patient</option><option value="Pharmacist">Pharmacist</option><option value="Delivery Person">Delivery Person</option><option value="Pharmacy Owner">Pharmacy Owner</option><option value="Admin">Admin</option></select></div>
+        <table id="usersTable">
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+  <script src="../javascript/manageUsers.js"></script>
+</body>
+</html>

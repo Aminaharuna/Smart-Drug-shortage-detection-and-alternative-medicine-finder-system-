@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/stylereg.css">
+</head>
+<body>
+  <div class="register-container">
+    <div class="register-card">
+      <div class="logo-section">
+        <h1>Smart Drug Detection System</h1>
+        <p>Alternative Medicine Finder</p>
+      </div>
+      <div class="form-header">
+        <h2>Create Account</h2>
+        <p>Register to continue using the system.</p>
+      </div>
+      <form id="registerForm" method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="first_name">First Name</label>
+          <input type="text" id="first_name" name="first_name" placeholder="Enter first name" required>
+        </div>
+        <div class="form-group">
+          <label for="last_name">Last Name</label>
+          <input type="text" id="last_name" name="last_name" placeholder="Enter last name" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" name="phone" placeholder="+255 7XXXXXXXX" required>
+        </div>
+        <div class="form-group">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender" required>
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="role">Register As</label>
+          <select id="role" name="role" required>
+            <option value="">Select User Type</option>
+            <option value="Patient">Patient</option>
+            <option value="Pharmacist">Pharmacist</option>
+            <option value="Delivery Person">Delivery Person</option>
+            <option value="Pharmacy Owner">Pharmacy Owner</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div id="ownerFields" class="form-group" style="display:none;">
+          <label for="pharmacyNames">Pharmacy Names</label>
+          <textarea id="pharmacyNames" name="pharmacyNames" rows="3" placeholder="Enter pharmacy names separated by commas or new lines"></textarea>
+          <label for="pharmacyLocation">Pharmacy Location</label>
+          <input type="text" id="pharmacyLocation" name="pharmacyLocation" placeholder="Main pharmacy location">
+          <label for="pharmacyContact">Pharmacy Contact</label>
+          <input type="text" id="pharmacyContact" name="pharmacyContact" placeholder="Pharmacy phone number">
+          <label for="pharmacyEmail">Pharmacy Email</label>
+          <input type="email" id="pharmacyEmail" name="pharmacyEmail" placeholder="pharmacy@example.com">
+        </div>
+        <div id="pharmacistFields" class="form-group" style="display:none;">
+          <label>Choose Pharmacies You Will Work With</label>
+          <div id="pharmacyCheckboxes"></div>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" placeholder="Create password" required>
+        </div>
+        <div class="form-group">
+          <label for="confirm_password">Confirm Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" placeholder="Confirm password" required>
+        </div>
+        <button type="submit" class="btn">Create Account</button>
+      </form>
+      <div class="bottom-text">Already have an account? <a href="login.html">Login</a></div>
+    </div>
+  </div>
+  <script src="../javascript/regi.js"></script>
+  <script src="../javascript/scriptlogin.js"></script>
+</body>
+</html>

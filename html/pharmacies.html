@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pharmacies</title>
+  <link rel="stylesheet" href="../css/pharmacies.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">
+      <span class="hamburger-icon" aria-hidden="true"></span>
+      <span class="screen-reader-only">Toggle sidebar</span>
+    </label>
+    <aside class="sidebar">
+      <h2>SmartDrug</h2>
+      <ul>
+        <li><a href="userDashboard.html">Dashboard</a></li>
+        <li><a href="searchMedicine.html">Search Medicine</a></li>
+        <li><a href="alternativeMedicine.html">Alternative Medicine</a></li>
+        <li><a class="active" href="pharmacies.html">Pharmacies</a></li>
+        <li><a href="deliveryRequest.html"> Request delivery</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-content">
+      <header class="dashboard-header">
+        <h1>Pharmacies</h1>
+        <p>Browse nearby pharmacies and check available services.</p>
+      </header>
+      <section class="search-section">
+        <h2>Search Pharmacies</h2>
+        <div class="search-area">
+          <input id="pharmacySearchInput" type="text" placeholder="Search by pharmacy name, city, or service">
+          <select id="pharmacyStatusFilter">
+            <option value="">All Status</option>
+            <option value="Open">Open Now</option>
+            <option value="Closed">Closed</option>
+          </select>
+          <button id="pharmacySearchBtn" type="button">Search</button>
+        </div>
+        <p id="pharmacyResultCount">Showing all pharmacies.</p>
+      </section>
+      <section class="list-section">
+        <h2>Available Pharmacies</h2>
+        <div id="pharmacyGrid" class="list-grid"></div>
+      </section>
+    </main>
+  </div>
+  <script src="../javascript/pharmacies.js"></script>
+</body>
+</html>

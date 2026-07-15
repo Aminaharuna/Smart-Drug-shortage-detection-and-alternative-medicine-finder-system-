@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Search Medicine</title>
+  <link rel="stylesheet" href="../css/seachMedicine.css">
+</head>
+<body>
+<div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">
+      <span class="hamburger-icon" aria-hidden="true"></span>
+      <span class="screen-reader-only">Toggle sidebar</span>
+    </label>
+
+
+<aside class="sidebar">
+
+
+    <h2>
+        SmartDrug
+    </h2>
+
+
+    <ul>
+
+
+        <li>
+            <a href="userDashboard.html">
+                Dashboard
+            </a>
+        </li>
+
+
+        <li>
+            <a href="searchMedicine.html">
+                Search Medicine
+            </a>
+        </li>
+
+
+        <li>
+            <a href="alternativeMedicine.html">
+                Alternative Medicine
+            </a>
+        </li>
+
+
+        <li>
+            <a href="pharmacies.html">
+                Pharmacies
+            </a>
+        </li>
+
+
+        <li>
+            <a href="deliveryRequest.html">
+                Request Delivery
+            </a>
+        </li>
+        <li>
+            <a href="login.html">
+                Logout
+            </a>
+        </li>
+    </ul>
+</aside>
+    <main class="main-content">
+      <div class="container">
+        <div class="header">
+          <h1>Search Medicine</h1>
+          <p>Find medicines quickly by name, category, or keyword.</p>
+        </div>
+        <section class="search-panel">
+          <div class="search-form">
+            <input id="medicineSearch" class="search-input" type="text" placeholder="Search by medicine name or keyword">
+            <select id="categoryFilter" class="select-filter">
+              <option value="">All Categories</option>
+              <option value="Pain Relief">Pain Relief</option>
+              <option value="Antibiotic">Antibiotic</option>
+              <option value="Digestive">Digestive</option>
+              <option value="Supplement">Supplement</option>
+            </select>
+            <select id="diseaseFilter" class="select-filter">
+              <option value="">All Diseases/Conditions</option>
+              <option value="Fever">Fever</option>
+              <option value="Pain">Pain</option>
+              <option value="Bacterial Infection">Bacterial Infection</option>
+              <option value="Heartburn">Heartburn</option>
+              <option value="Low Immunity">Low Immunity</option>
+            </select>
+            <button id="searchBtn" class="search-btn" type="button">Search</button>
+          </div>
+          <p id="resultSummary" class="result-summary">Loading medicines...</p>
+        </section>
+        <section id="resultsGrid" class="results-grid"></section>
+      </div>
+    </main>
+  </div>
+  <script src="../javascript/seachMedicine.js"></script>
+</body>
+</html>

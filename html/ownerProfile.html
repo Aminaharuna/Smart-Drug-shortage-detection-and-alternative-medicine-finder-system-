@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Profile | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/ownerManagePhamacy.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <aside class="owner-sidebar">
+      <h2>Pharmacy Owner</h2>
+      <ul>
+        <li><a href="phamacyOwner.html">Dashboard</a></li>
+        <li><a href="ownerManagePhamacy.html">Manage Pharmacies</a></li>
+        <li><a href="ownerPending.html">Pending Pharmacists</a></li>
+        <li><a href="ownerProfile.html" class="active">Profile</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="owner-content">
+      <header>
+        <h1>Owner Profile</h1>
+        <p>View and edit your profile information.</p>
+      </header>
+
+      <section>
+        <form id="ownerProfileForm">
+          <div class="form-group"><label>Full name</label><input type="text" id="ownerFullName" readonly></div>
+          <div class="form-group"><label>Email</label><input type="email" id="ownerEmailField" readonly></div>
+          <div class="form-group"><label>Phone</label><input type="text" id="ownerPhone"></div>
+          <div class="form-actions"><button type="button" id="saveOwnerProfile">Save</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script src="../javascript/ownerSidebar.js"></script>
+  <script>
+    // populate owner profile from localStorage
+    (function(){
+      const users = JSON.parse(localStorage.getItem('smartDrugUsers')||'[]');
+      const currentEmail = localStorage.getItem('currentUserEmail');
+      const owner = users.find(u=>u.email.toLowerCase()===currentEmail?.toLowerCase());
+      if(owner){
+        document.getElementById('ownerFullName').value = `${owner.firstName} ${owner.lastName}`;
+        document.getElementById('ownerEmailField').value = owner.email;
+        document.getElementById('ownerPhone').value = owner.phone || '';
+      }
+
+      document.getElementById('saveOwnerProfile').addEventListener('click', function(){
+        if(!owner) return alert('No owner logged in.');
+        owner.phone = document.getElementById('ownerPhone').value.trim();
+        localStorage.setItem('smartDrugUsers', JSON.stringify(users));
+        alert('Profile saved.');
+      });
+    })();
+  </script>
+
+</body>
+</html>

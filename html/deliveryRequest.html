@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medicine Request Moderation | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/deliveryRequest.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <aside class="sidebar">
+      <h2>SmartDrug</h2>
+      <ul>
+        <li><a href="userDashboard.html">Dashboard</a></li>
+        <li><a href="searchMedicine.html">Search Medicine</a></li>
+        <li><a href="alternativeMedicine.html">Alternative Medicine</a></li>
+        <li><a href="pharmacies.html">Pharmacies</a></li>
+        <li><a class="active" href="deliveryRequest.html">Request Delivery</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-content">
+      <header class="dashboard-header">
+        <h1>Medicine Delivery Request</h1>
+      </header>
+      <section class="request-section">
+        <div class="request-card">
+          <h2>Place an Order</h2>
+          <div id="deliveryAlert" class="alert" style="display: none;"></div>
+          <label for="deliveryMedicine">Medicine Name</label>
+          <input id="deliveryMedicine" type="text" placeholder="Enter medicine name">
+          <label for="deliveryQuantity">Quantity</label>
+          <input id="deliveryQuantity" type="number" min="1" placeholder="Enter quantity">
+          <label for="deliveryNotes">Note (optional)</label>
+          <textarea id="deliveryNotes" placeholder="Add any special instructions or comments"></textarea>
+          <button id="deliverySubmitBtn" type="button">Submit Request</button>
+        </div>
+      </section>
+      <section class="status-section">
+        <div class="status-card">
+          <h3>Order Status Tracker</h3>
+          <p>Track each order from Pending to Completed.</p>
+          <div id="statusList" class="status-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../javascript/deliveryRequest.js"></script>
+</body>
+</html>

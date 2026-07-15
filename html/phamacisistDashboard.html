@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<title>Pharmacist Dashboard</title>
+
+
+<link rel="stylesheet" href="../css/phamacistDashboard.css">
+
+
+</head>
+
+
+<body>
+
+
+
+<div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">☰ Menu</label>
+
+
+
+<!-- Sidebar -->
+
+<aside class="sidebar">
+
+
+<h2>
+Pharmacy Panel
+</h2>
+
+
+
+<ul>
+
+
+<li>
+<a href="phamacisistDashboard.html">
+Dashboard
+</a>
+</li>
+<li>
+<a href="addmedicine.html">
+Add Medicine
+</a>
+</li>
+
+
+<li>
+<a href="stockManagement.html">
+Stock Management
+</a>
+</li>
+<li>
+<a href="login.html">
+Logout
+</a>
+</li>
+</ul>   
+
+</aside>
+
+<!-- Main Content -->
+
+
+<main class="dashboard-content">
+
+
+
+<header class="dashboard-header">
+
+
+<h1>
+Welcome, Zanzibar Pharmacy
+</h1>
+
+
+<p>
+Manage your medicine inventory and pharmacy services.
+</p>
+
+
+</header>
+
+
+
+
+
+<!-- Statistics Cards -->
+
+
+<section class="dashboard-cards">
+
+
+<div class="dashboard-card">
+
+
+<h3>
+Total Medicines
+</h3>
+
+
+<p>
+150
+</p>
+
+
+</div>
+
+
+
+
+
+<div class="dashboard-card">
+
+
+<h3>
+Available Stock
+</h3>
+
+
+<p>
+1200
+</p>
+
+
+</div>
+<div class="dashboard-card">
+<h3>
+Low Stock Items
+</h3>
+<p>
+12
+</p>
+</div>
+<div class="dashboard-card">
+<h3>
+Medicine Requests
+</h3>
+
+
+<p id="pendingRequestsCount">0</p>
+
+
+</div>
+
+
+</section>
+<section class="admin-section delivery-section">
+    <h2>Delivery Request Moderation</h2>
+    <p>Your role in delivery is to review medicine requests, confirm availability, approve or reject them, and suggest alternatives when needed.</p>
+    <div id="pharmacistDeliveryRequests" class="delivery-request-list"></div>
+</section>
+
+<!-- Medicine Inventory -->
+
+
+<section class="admin-section">
+
+
+<h2>
+Medicine Inventory
+</h2>
+
+
+
+<table>
+
+
+<tr>
+
+<th>
+Medicine Name
+</th>
+
+
+<th>
+Category
+</th>
+
+
+<th>
+Quantity
+</th>
+
+
+<th>
+Status
+</th>
+
+
+<th>
+Action
+</th>
+
+
+</tr>
+
+
+
+<tr>
+
+
+<td>
+Paracetamol
+</td>
+
+
+<td>
+Pain Relief
+</td>
+
+
+<td>
+200
+</td>
+
+
+<td>
+Available
+</td>
+
+
+<td>
+
+<button class="action-btn">
+Update
+</button>
+
+</td>
+
+
+</tr>
+
+
+
+
+
+<tr>
+
+
+<td>
+Amoxicillin
+</td>
+
+
+<td>
+Antibiotic
+</td>
+
+
+<td>
+20
+</td>
+
+
+<td>
+Low Stock
+</td>
+
+
+<td>
+
+<button class="action-btn">
+Update
+</button>
+
+</td>
+
+
+</tr>
+
+
+
+</table>
+
+
+
+</section>
+
+
+
+
+
+
+<!-- Add Medicine Button -->
+
+
+<section class="medicine-action">
+
+
+<button class="add-btn">
+
++ Add New Medicine
+
+</button>
+
+
+</section>
+
+
+
+
+
+
+</main>
+
+
+
+</div>
+
+
+
+
+
+<script src="../javascript/phamasistDashboard.js"></script>
+
+
+</body>
+
+</html>

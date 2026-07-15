@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Pharmacies | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/managePharmacies.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">☰ Menu</label>
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+      <ul>
+        <li><a href="adminDashboard.html">Dashboard</a></li>
+        <li><a href="manageUsers.html">Manage Users</a></li>
+        <li><a href="ManageMedicines.html">Manage Medicines</a></li>
+        <li><a href="managePharmacies.html">Manage Pharmacies</a></li>
+        <li><a href="adreport.html">Reports</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-content">
+      <header class="dashboard-header">
+        <h1>Manage Pharmacies</h1>
+        <p>View pharmacy records, update contact details, and track pharmacy status.</p>
+      </header>
+      <section class="action-bar">
+        <button class="add-btn" type="button">+ Add Pharmacy</button>
+        <div class="search-filter">
+          <input type="text" placeholder="Search by name or location...">
+          <select><option>All Statuses</option><option>Active</option><option>Inactive</option></select>
+        </div>
+      </section>
+      <section class="pharmacies-section">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Location</th><th>Contact</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody>
+              <tr><td>Zanzibar Pharmacy</td><td>Stone Town</td><td>+255 712345678</td><td>zanzibar.pharmacy@example.com</td><td><span class="status-badge status-active">Active</span></td><td class="action-buttons"><button class="btn-view">View</button><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></td></tr>
+              <tr><td>Island Health Pharmacy</td><td>Mlandege</td><td>+255 713456789</td><td>island.health@example.com</td><td><span class="status-badge status-inactive">Inactive</span></td><td class="action-buttons"><button class="btn-view">View</button><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="../javascript/managePharmacies.js"></script>
+</body>
+</html>

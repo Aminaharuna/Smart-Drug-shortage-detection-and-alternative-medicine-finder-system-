@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Delivery Dashboard | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/deliveryDashboard.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">☰ Menu</label>
+    <aside class="sidebar">
+      <h2>Delivery Panel</h2>
+      <ul>
+        <li><a class="active" href="deliveryDashboard.html">Dashboard</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-content">
+      <header class="dashboard-header">
+        <h1>Delivery Person Dashboard</h1>
+        <p>Manage delivery assignments and track order progress.</p>
+      </header>
+      <section class="dashboard-cards">
+        <div class="dashboard-card"><h3>Total Deliveries</h3><p id="deliveryCount">0</p></div>
+        <div class="dashboard-card"><h3>Pending</h3><p id="pendingCount">0</p></div>
+        <div class="dashboard-card"><h3>En Route</h3><p id="enrouteCount">0</p></div>
+        <div class="dashboard-card"><h3>Delivered</h3><p id="deliveredCount">0</p></div>
+      </section>
+      <section class="delivery-section">
+        <h2>Assigned Deliveries</h2>
+        <table class="delivery-table">
+          <thead>
+            <tr><th>#</th><th>Customer</th><th>Pharmacy</th><th>Address</th><th>Items</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody id="tasksTableBody"></tbody>
+        </table>
+      </section>
+      <section class="assigned-section">
+        <h2>Delivery Guidelines</h2>
+        <ul>
+          <li>Keep contact with the customer and pharmacy for any updates.</li>
+          <li>Mark deliveries as En Route or Delivered as you complete them.</li>
+          <li>Ensure accurate address details before leaving for delivery.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+  <script src="../javascript/deliveryDashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/phamacyOwner.css">
+</head>
+<body>
+  <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+  <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">☰ Menu</label>
+
+  <aside class="sidebar">
+    <h2>Pharmacy Owner</h2>
+    <ul>
+      <li class="active"><a href="phamacyOwner.html">Dashboard</a></li>
+      <li><a href="ownerManagePhamacy.html">Manage Pharmacies</a></li>
+      <li><a href="ownerPending.html">Pharmacists</a></li>
+      <li><a href="report.html">Reports</a></li>
+      <li><a href="login.html">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <header>
+      <div>
+        <h1>Owner Dashboard</h1>
+        <p>Manage your pharmacies, staff, and reports from one place.</p>
+      </div>
+      <div class="user">
+        <span>Welcome back</span>
+      </div>
+    </header>
+
+    <section class="cards">
+      <div class="card">
+        <h3>My Pharmacies</h3>
+        <p>Track and manage your registered pharmacy branches.</p>
+      </div>
+      <div class="card">
+        <h3>Pending Pharmacists</h3>
+        <p>Review pharmacist requests and approve access.</p>
+      </div>
+      <div class="card">
+        <h3>Reports</h3>
+        <p>Monitor active pharmacies and approval progress.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="../javascript/phamacyOwner.js"></script>
+</body>
+</html>

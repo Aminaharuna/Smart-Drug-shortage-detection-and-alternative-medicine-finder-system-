@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alternative Medicine</title>
+  <link rel="stylesheet" href="../css/alternativeMedicine.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">☰ Menu</label>
+    <aside class="sidebar">
+      <h2>SmartDrug</h2>
+      <ul>
+        <li><a href="userDashboard.html">Dashboard</a></li>
+        <li><a href="searchMedicine.html">Search Medicine</a></li>
+        <li><a class="active" href="alternativeMedicine.html">Alternative Medicine</a></li>
+        <li><a href="pharmacies.html">Pharmacies</a></li>
+                <li><a href="deliveryRequest.html"> Request delivery</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-content">
+      <header class="dashboard-header">
+        <h1>Alternative Medicine</h1>
+        <p>Explore natural and traditional remedies to support your health.</p>
+      </header>
+      <section class="overview-card">
+        <div class="card">
+          <h3>Trusted Remedies</h3>
+          <p>14</p>
+        </div>
+        <div class="card">
+          <h3>Health Categories</h3>
+          <p>6</p>
+        </div>
+        <div class="card">
+          <h3>Recommended Uses</h3>
+          <p>4</p>
+        </div>
+      </section>
+      <section class="search-section">
+        <h2>Find an alternative remedy</h2>
+        <div class="search-area">
+          <input id="altSearchInput" type="text" placeholder="Search by herb, issue, or benefit">
+          <select id="altTypeFilter">
+            <option value="">All Types</option>
+            <option value="Digestive">Digestive</option>
+            <option value="Skin Care">Skin Care</option>
+            <option value="Immune Support">Immune Support</option>
+            <option value="Headache Relief">Headache Relief</option>
+          </select>
+          <button id="altSearchBtn" type="button">Search</button>
+        </div>
+        <p id="altResultCount">Loading alternative medicines...</p>
+      </section>
+      <section class="list-section">
+        <h2>Alternative Medicine Options</h2>
+        <div id="altResultsGrid" class="list-grid"></div>
+      </section>
+    </main>
+  </div>
+  <script src="../javascript/alternativeMedicine.js"></script>
+</body>
+</html>

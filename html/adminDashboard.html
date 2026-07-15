@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/adminDashboard.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">☰ Menu</label>
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+      <ul>
+        <li><a href="adminDashboard.html">Dashboard</a></li>
+        <li><a href="manageUsers.html">Manage Users</a></li>
+        <li><a href="ManageMedicines.html">Manage Medicines</a></li>
+        <li><a href="managePharmacies.html">Manage Pharmacies</a></li>
+        <li><a href="adreport.html">Reports</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-content">
+      <header class="dashboard-header">
+        <h1>Welcome Admin</h1>
+        <p>Manage Smart Drug Detection System activities.</p>
+      </header>
+      <section class="dashboard-cards">
+        <div class="dashboard-card">
+          <h3>Total Users</h3>
+          <p>520</p>
+        </div>
+        <div class="dashboard-card">
+          <h3>Registered Pharmacists</h3>
+          <p>45</p>
+        </div>
+        <div class="dashboard-card">
+          <h3>Available Medicines</h3>
+          <p>350</p>
+        </div>
+        <div class="dashboard-card">
+          <h3>Registered Pharmacies</h3>
+          <p>25</p>
+        </div>
+      </section>
+      <section class="admin-section">
+        <h2>Recent Registered Users</h2>
+        <table>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Action</th>
+          </tr>
+          <tr>
+            <td>Amina Ameir</td>
+            <td>amina@gmail.com</td>
+            <td>Patient</td>
+            <td><button class="action-btn">View</button></td>
+          </tr>
+          <tr>
+            <td>Sharifa Mohd</td>
+            <td>sharifa@gmail.com</td>
+            <td>Pharmacist</td>
+            <td><button class="action-btn">View</button></td>
+          </tr>
+        </table>
+      </section>
+    </main>
+  </div>
+  <script src="../javascript/admin.js"></script>
+</body>
+</html>

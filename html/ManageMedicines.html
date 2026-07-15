@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Medicines | Smart Drug Detection System</title>
+  <link rel="stylesheet" href="../css/manageMedicines.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
+    <label for="sidebarToggle" class="sidebar-toggle-btn" aria-label="Toggle sidebar">☰ Menu</label>
+    <aside class="sidebar">
+      <h2>Admin Panel</h2>
+      <ul>
+        <li><a href="adminDashboard.html">Dashboard</a></li>
+        <li><a href="manageUsers.html">Manage Users</a></li>
+        <li><a href="ManageMedicines.html" class="active">Manage Medicines</a></li>
+        <li><a href="managePharmacies.html">Manage Pharmacies</a></li>
+        <li><a href="adreport.html">Reports</a></li>
+        <li><a href="login.html">Logout</a></li>
+      </ul>
+    </aside>
+    <main class="dashboard-content">
+      <header class="dashboard-header">
+        <h1>Manage Medicines</h1>
+        <p>Track inventory, add new medicines, and keep stock information up to date.</p>
+      </header>
+      <section class="action-bar">
+        <button class="add-btn" id="addMedicineBtn">+ Add New Medicine</button>
+        <div class="search-filter">
+          <input type="text" id="searchInput" placeholder="Search by name or category...">
+          <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="Available">Available</option>
+            <option value="Low Stock">Low Stock</option>
+            <option value="Out of Stock">Out of Stock</option>
+          </select>
+        </div>
+      </section>
+      <section class="medicines-section">
+        <table id="medicinesTable">
+          <thead>
+            <tr><th>Name</th><th>Category</th><th>Manufacturer</th><th>Price</th><th>Quantity</th><th>Expiry</th><th>Status</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="medicinesTableBody"></tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+  <div id="medicineModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="modalTitle">Add Medicine</h2>
+      <form id="medicineForm">
+        <div class="form-row">
+          <div class="form-group"><label for="medicineName">Medicine Name</label><input type="text" id="medicineName" name="medicineName" placeholder="Enter medicine name" required></div>
+          <div class="form-group"><label for="medicineCategory">Category</label><input type="text" id="medicineCategory" name="medicineCategory" placeholder="Enter category" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="medicineManufacturer">Manufacturer</label><input type="text" id="medicineManufacturer" name="medicineManufacturer" placeholder="Enter manufacturer" required></div>
+          <div class="form-group"><label for="medicinePrice">Price</label><input type="number" id="medicinePrice" name="medicinePrice" placeholder="Enter price" min="0" step="0.01" required></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label for="medicineQuantity">Quantity</label><input type="number" id="medicineQuantity" name="medicineQuantity" placeholder="Enter quantity" min="0" required></div>
+          <div class="form-group"><label for="medicineExpiry">Expiry Date</label><input type="date" id="medicineExpiry" name="medicineExpiry" required></div>
+        </div>
+        <div class="form-group"><label for="medicineStatus">Status</label><select id="medicineStatus" name="medicineStatus" required><option value="Available">Available</option><option value="Low Stock">Low Stock</option><option value="Out of Stock">Out of Stock</option></select></div>
+        <div class="form-actions"><button type="submit" class="btn-submit">Save Medicine</button><button type="button" class="btn-cancel" id="cancelMedicineBtn">Cancel</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="../javascript/manageMedicines.js"></script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+/* ==================================
+   PHARMACIST DASHBOARD
+================================== */
+
+
+.medicine-action{
+
+    margin-top:25px;
+
+}
+
+
+
+.add-btn{
+
+    background:#2e7d32;
+
+    color:white;
+
+    border:none;
+
+    padding:12px 25px;
+
+    border-radius:6px;
+
+    cursor:pointer;
+
+    font-size:15px;
+
+}
+
+
+
+.add-btn:hover{
+
+    background:#1b5e20;
+
+}
+/* Responsive sidebar toggle */
+.sidebar-toggle-checkbox { display: none; }
+.sidebar-toggle-btn {
+    display: none;
+    background: #1565c0;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    margin: 15px 25px 0;
+    border-radius: 10px;
+    font-size: 16px;
+    cursor: pointer;
+}
+@media (max-width: 900px) {
+    .sidebar-toggle-btn { display: inline-flex; align-items: center; justify-content: center; width: auto; }
+    .sidebar { width: 100%; max-height: 0; overflow: hidden; padding: 0 25px; transition: max-height 0.3s ease, padding 0.3s ease; }
+    .sidebar h2, .sidebar ul { opacity: 0; transition: opacity 0.2s ease; }
+    .sidebar-toggle-checkbox:checked + .sidebar-toggle-btn + .sidebar { max-height: 1000px; padding: 25px; }
+    .sidebar-toggle-checkbox:checked + .sidebar-toggle-btn + .sidebar h2,
+    .sidebar-toggle-checkbox:checked + .sidebar-toggle-btn + .sidebar ul { opacity: 1; }
+    .dashboard-container { flex-direction: column; }
+    .dashboard-content { margin-left: 0; }
+}

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Pharmacy</title>
+
+    {% load static %}
+    <link rel="stylesheet" href="../css/ownerManagePhamacy.css">
+</head>
+<body>
+
+<div class="dashboard-container">
+  <aside class="owner-sidebar">
+    <h2>Pharmacy Owner</h2>
+    <ul>
+      <li><a href="phamacyOwner.html">Dashboard</a></li>
+      <li><a href="ownerManagePhamacy.html" class="active">Manage Pharmacies</a></li>
+      <li><a href="pharmacist.html">Pharmacists</a></li>
+      <li><a href="report.html">Reports</a></li>
+      <li><a href="login.html">Logout</a></li>
+    </ul>
+  </aside>
+
+  <main class="owner-content">
+    <h1>Manage My Pharmacy</h1>
+
+    <div class="card">
+        <h3>My Pharmacies</h3>
+        <div id="ownerPharmaciesList"></div>
+    </div>
+
+    <div class="card">
+        <h3>Pending Pharmacist Requests</h3>
+        <div id="pendingPharmacistsList"></div>
+    </div>
+
+    <div class="card">
+
+        <div class="logo-section">
+            <img src="https://via.placeholder.com/150" id="logoPreview">
+            <input type="file" id="logoInput">
+        </div>
+
+        <form id="pharmacyForm">
+
+            <div class="form-group">
+                <label>Pharmacy Name</label>
+                <input type="text" id="pharmacyName" value="HealthCare Pharmacy">
+            </div>
+
+            <div class="form-group">
+                <label>Owner Name</label>
+                <input type="text" id="ownerName" value="Amina Ameir" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="ownerEmail" value="aminaamiir@gmail.com" readonly>
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="text" id="pharmacyPhone" value="+255 777 123456">
+            </div>
+
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="pharmacyLocation" value="Stone Town, Zanzibar">
+            </div>
+
+            <div class="form-group">
+                <label>Opening Time</label>
+                <input type="time" id="openingTime" value="08:00">
+            </div>
+
+            <div class="form-group">
+                <label>Closing Time</label>
+                <input type="time" id="closingTime" value="22:00">
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="pharmacyDescription" rows="5">Providing quality medicines and healthcare services.</textarea>
+            </div>
+
+            <button type="submit" class="save-btn">Save Changes</button>
+
+        </form>
+
+    </div>
+  </main>
+
+</div>
+
+<script src="../javascript/ownerManagePhamacy.js"></script>
+
+</body>
+</html>
