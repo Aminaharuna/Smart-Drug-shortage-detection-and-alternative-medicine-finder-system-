@@ -16,6 +16,29 @@ function getStoredUsers() {
     ];
 }
 
+function getStoredPharmacies() {
+    const stored = localStorage.getItem("smartDrugPharmacies");
+    if (stored) {
+        return JSON.parse(stored);
+    }
+
+    return [
+        { id: 1, name: "Zanzibar Pharmacy", location: "Stone Town", contact: "+255 712345678", email: "zanzibar.pharmacy@example.com", status: "Active", ownerEmail: "" },
+        { id: 2, name: "Island Health Pharmacy", location: "Mlandege", contact: "+255 713456789", email: "island.health@example.com", status: "Active", ownerEmail: "" },
+        { id: 3, name: "Ocean Care Pharmacy", location: "Forodhani", contact: "+255 714567890", email: "ocean.care@example.com", status: "Active", ownerEmail: "" }
+    ];
+}
+
+function getPharmacyNamesFromIds(pharmacyIds) {
+    const pharmacyList = getStoredPharmacies();
+    const ids = Array.isArray(pharmacyIds) ? pharmacyIds.map(id => Number(id)).filter(Boolean) : [];
+
+    return ids.map(id => {
+        const pharmacy = pharmacyList.find(item => Number(item.id) === id);
+        return pharmacy ? pharmacy.name : `Pharmacy ${id}`;
+    });
+}
+
 const users = getStoredUsers();
 const loginForm = document.getElementById("loginForm");
 
@@ -89,6 +112,13 @@ if (loginForm) {
         localStorage.setItem("currentUserName", `${matchedUser.firstName || matchedUser.name || matchedUser.email.split("@")[0]} ${matchedUser.lastName || ""}`.trim());
         localStorage.setItem("currentUserRole", matchedUser.role);
         localStorage.setItem("currentUserEmail", matchedUser.email);
+
+        const pharmacyIds = Array.isArray(matchedUser.pharmacyIds) ? matchedUser.pharmacyIds : [];
+        const pharmacyNames = getPharmacyNamesFromIds(pharmacyIds);
+        localStorage.setItem("currentUserPharmacyIds", JSON.stringify(pharmacyIds));
+        localStorage.setItem("currentUserPharmacyNames", JSON.stringify(pharmacyNames));
+        localStorage.setItem("currentUserPharmacyId", pharmacyIds[0] ? String(pharmacyIds[0]) : "");
+        localStorage.setItem("currentUserPharmacyName", pharmacyNames[0] || "Your Pharmacy");
 
         if (matchedUser.role === "Patient") {
             window.location.href = "userDashboard.html";

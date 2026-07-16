@@ -189,7 +189,9 @@ function submitDeliveryRequest() {
         note: deliveryNotes.value.trim(),
         status: 'Pending',
         requestedAt: new Date().toLocaleString(),
-        createdByEmail: (localStorage.getItem('currentUserEmail') || '').toLowerCase()
+        createdByEmail: (localStorage.getItem('currentUserEmail') || '').toLowerCase(),
+        pharmacyId: localStorage.getItem('currentUserPharmacyId') ? Number(localStorage.getItem('currentUserPharmacyId')) : null,
+        pharmacyName: localStorage.getItem('currentUserPharmacyName') || ''
     };
 
     requests.unshift(request);
