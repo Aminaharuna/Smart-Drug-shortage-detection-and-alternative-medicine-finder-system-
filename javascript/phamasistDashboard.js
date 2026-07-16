@@ -6,6 +6,54 @@ const STORAGE_KEY = 'smartDrugMedicineRequests';
 const addMedicineButton = document.querySelector('.add-btn');
 const requestContainer = document.getElementById('pharmacistDeliveryRequests');
 const pendingRequestsCount = document.getElementById('pendingRequestsCount');
+const dashboardHeading = document.querySelector('.dashboard-header h1');
+
+function getCurrentPharmacyIds() {
+    const stored = localStorage.getItem('currentUserPharmacyIds');
+
+    if (!stored) return [];
+
+    try {
+        const parsed = JSON.parse(stored);
+        return Array.isArray(parsed) ? parsed.map(id => Number(id)).filter(Boolean) : [];
+    } catch (error) {
+        return [];
+    }
+}
+
+function getCurrentPharmacyName() {
+    const storedName = localStorage.getItem('currentUserPharmacyName');
+    if (storedName) return storedName;
+
+    const pharmacyIds = getCurrentPharmacyIds();
+    return pharmacyIds.length ? `Pharmacy ${pharmacyIds[0]}` : 'Your Pharmacy';
+}
+
+function getVisibleRequests() {
+    const requests = getRequests();
+    const currentRole = (localStorage.getItem('currentUserRole') || '').toLowerCase();
+    const pharmacyIds = getCurrentPharmacyIds();
+
+    if (currentRole !== 'pharmacist' || !pharmacyIds.length) {
+        return requests;
+    }
+
+    return requests.filter(request => {
+        if (request.pharmacyId && pharmacyIds.includes(Number(request.pharmacyId))) {
+            return true;
+        }
+
+        if (Array.isArray(request.pharmacyIds) && request.pharmacyIds.some(id => pharmacyIds.includes(Number(id)))) {
+            return true;
+        }
+
+        if (request.pharmacyName && request.pharmacyName === getCurrentPharmacyName()) {
+            return true;
+        }
+
+        return false;
+    });
+}
 
 function getRequests() {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -17,7 +65,11 @@ function saveRequests(requests) {
 }
 
 function renderDeliveryRequests() {
-    const requests = getRequests().sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt));
+    const requests = getVisibleRequests().sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt));
+
+    if (dashboardHeading) {
+        dashboardHeading.textContent = `Welcome, ${getCurrentPharmacyName()}`;
+    }
 
     if (pendingRequestsCount) {
         pendingRequestsCount.textContent = requests.filter(req => req.status === 'Pending').length;
@@ -26,7 +78,7 @@ function renderDeliveryRequests() {
     if (!requestContainer) return;
 
     if (!requests.length) {
-        requestContainer.innerHTML = '<div class="empty-state">No medicine requests yet.</div>';
+        requestContainer.innerHTML = '<div class="empty-state">No medicine requests for your pharmacy yet.</div>';
         return;
     }
 
