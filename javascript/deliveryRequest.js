@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'smartDrugMedicineRequests';
+ const STORAGE_KEY = 'smartDrugMedicineRequests';
 
 const deliveryMedicine = document.getElementById('deliveryMedicine');
 const deliveryQuantity = document.getElementById('deliveryQuantity');
