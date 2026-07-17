@@ -78,7 +78,8 @@ medicineForm.addEventListener('submit', async function (e) {
             quantity: parseInt(quantity),
             price: parseFloat(price),
             quality: quality,
-            pharmacy: parseInt(pharmacyId)
+            pharmacy: parseInt(pharmacyId),
+            pharmacy_id: parseInt(pharmacyId)
         };
 
         const response = await fetch(`${API_BASE_URL}/drugs/pharmacist_add_medicine/`, {

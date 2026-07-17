@@ -127,10 +127,14 @@ class UserViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=['get'], permission_classes=[IsAuthenticated])
     def my_pharmacies(self, request):
-        if request.user.role != 'pharmacy_owner':
-            return Response({'detail': 'Only pharmacy owners can access their pharmacies.'}, status=status.HTTP_403_FORBIDDEN)
+        if request.user.role not in ['pharmacy_owner', 'pharmacist']:
+            return Response({'detail': 'Only pharmacy owners and pharmacists can access their pharmacies.'}, status=status.HTTP_403_FORBIDDEN)
 
-        pharmacies = Pharmacy.objects.filter(owner=request.user)
+        if request.user.role == 'pharmacy_owner':
+            pharmacies = Pharmacy.objects.filter(owner=request.user)
+        else:
+            pharmacies = request.user.assigned_pharmacies.all()
+
         serializer = PharmacySerializer(pharmacies, many=True)
         return Response(serializer.data)
 
@@ -201,10 +205,13 @@ class DrugsViewSet(viewsets.ModelViewSet):
         if request.user.role != 'pharmacist':
             return Response({'detail': 'Only pharmacists can add medicines.'}, status=status.HTTP_403_FORBIDDEN)
         
-        pharmacy_id = request.data.get('pharmacy_id')
+        pharmacy_id = request.data.get('pharmacy_id') or request.data.get('pharmacy') or request.data.get('pharmacyId')
         pharmacies = request.user.assigned_pharmacies.all()
         pharmacy = pharmacies.filter(id=pharmacy_id).first()
         
+        if not pharmacy_id:
+            return Response({'detail': 'Please select a pharmacy for this medicine.'}, status=status.HTTP_400_BAD_REQUEST)
+
         if not pharmacy:
             return Response({'detail': 'Pharmacy not assigned to this pharmacist.'}, status=status.HTTP_403_FORBIDDEN)
         

@@ -206,8 +206,7 @@ function updateRequestStatus(id, status, noteText) {
 
 if (addMedicineButton) {
     addMedicineButton.addEventListener('click', function () {
-        alert('Open Add Medicine Form');
-        // Later Django will redirect to add medicine page
+        window.location.href = 'addmedicine.html';
     });
 }
 
