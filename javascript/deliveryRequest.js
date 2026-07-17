@@ -1,26 +1,34 @@
- const STORAGE_KEY = 'smartDrugMedicineRequests';
+const API_BASE_URL = "http://127.0.0.1:8000/api";
 
 const deliveryMedicine = document.getElementById('deliveryMedicine');
 const deliveryQuantity = document.getElementById('deliveryQuantity');
 const deliveryNotes = document.getElementById('deliveryNotes');
 const deliverySubmitBtn = document.getElementById('deliverySubmitBtn');
 const deliveryAlert = document.getElementById('deliveryAlert');
-const moderationList = document.getElementById('moderationList');
 const statusList = document.getElementById('statusList');
 
-function getRequests() {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
+// Check authentication
+function checkAuth() {
+    const token = localStorage.getItem('authToken');
+    const role = localStorage.getItem('currentUserRole');
+    if (!token || role !== 'patient') {
+        alert('Access denied. Patient only.');
+        window.location.href = '../html/login.html';
+    }
 }
 
-function saveRequests(requests) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
-}
+// Get medicine from localStorage or URL
+function loadMedicineInfo() {
+    const selectedMedicineId = localStorage.getItem('selectedMedicineId');
+    const selectedMedicineName = localStorage.getItem('selectedMedicineName');
+    const selectedPrice = localStorage.getItem('selectedPrice');
 
-function clearForm() {
-    deliveryMedicine.value = '';
-    deliveryQuantity.value = '';
-    deliveryNotes.value = '';
+    if (selectedMedicineName) {
+        deliveryMedicine.value = selectedMedicineName;
+        deliveryMedicine.dataset.medicineId = selectedMedicineId;
+        deliveryMedicine.dataset.price = selectedPrice;
+        deliveryMedicine.disabled = true;
+    }
 }
 
 function showAlert(message, type = 'success') {
@@ -34,121 +42,142 @@ function showAlert(message, type = 'success') {
     }, 3500);
 }
 
-function canDeleteRequest(request) {
-    const currentRole = (localStorage.getItem('currentUserRole') || '').toLowerCase();
-    const isPharmacist = currentRole === 'pharmacist';
-    const currentUserEmail = (localStorage.getItem('currentUserEmail') || '').toLowerCase();
-    const requestOwnerEmail = (request.createdByEmail || '').toLowerCase();
+// Submit order
+deliverySubmitBtn.addEventListener('click', async function () {
+    const medicineId = deliveryMedicine.dataset.medicineId;
+    const quantity = parseInt(deliveryQuantity.value);
 
-    return isPharmacist || requestOwnerEmail === currentUserEmail;
-}
-
-function renderLists() {
-    const requests = getRequests();
-    const currentRole = (localStorage.getItem('currentUserRole') || '').toLowerCase();
-    const isPharmacist = currentRole === 'pharmacist';
-    const currentUserEmail = (localStorage.getItem('currentUserEmail') || '').toLowerCase();
-
-    if (!statusList) return;
-
-    const pendingRequests = requests.filter(req => req.status === 'Pending');
-    const allRequests = [...requests].sort((a, b) => new Date(b.requestedAt) - new Date(a.requestedAt));
-
-    if (moderationList) {
-        if (isPharmacist) {
-            if (pendingRequests.length) {
-                moderationList.innerHTML = pendingRequests.map(request => `
-                    <div class="request-item">
-                        <h4>${request.medicine}</h4>
-                        <div class="request-meta">
-                            <span class="request-badge pending">Pending</span>
-                            <span class="request-badge">Qty: ${request.quantity}</span>
-                            <span class="request-badge">${request.requestedAt}</span>
-                        </div>
-                        <p>${request.note || 'No note provided.'}</p>
-                        <div class="request-actions">
-                            <button class="action-btn approve" data-id="${request.id}" data-action="approve">Approve</button>
-                            <button class="action-btn reject" data-id="${request.id}" data-action="reject">Reject</button>
-                            <button class="action-btn alternative" data-id="${request.id}" data-action="alternative">Suggest Alternative</button>
-                            <button class="action-btn reject" data-id="${request.id}" data-action="delete">Delete</button>
-                        </div>
-                    </div>
-                `).join('');
-            } else {
-                moderationList.innerHTML = '<div class="empty-state">No pending requests right now.</div>';
-            }
-        } else {
-            moderationList.innerHTML = '<div class="empty-state">You can only view your request status here.</div>';
-        }
+    if (!medicineId || !quantity || quantity < 1) {
+        showAlert('Please select medicine and enter valid quantity.', 'error');
+        return;
     }
 
-    if (allRequests.length) {
-        statusList.innerHTML = allRequests.map(request => {
-            let actions = '';
+    try {
+        const token = localStorage.getItem('authToken');
 
-            if (canDeleteRequest(request)) {
-                actions = `<div class="request-actions"><button class="action-btn reject" data-id="${request.id}" data-action="delete">Delete</button></div>`;
-            }
+        // Create order
+        const orderResponse = await fetch(`${API_BASE_URL}/orders/`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Token ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                drug: parseInt(medicineId),
+                quantity: quantity,
+                delivery_requested: true,
+                delivery_fee: 3000
+            })
+        });
 
-            if (isPharmacist && request.status === 'Approved' && !request.deliveryPerson) {
-                actions = `<div class="request-actions"><button class="action-btn approve" data-id="${request.id}" data-action="assign">Assign Delivery Person</button></div>`;
-            } else if (isPharmacist && request.status === 'Approved' && request.deliveryPerson && request.deliveryStatus === 'Assigned') {
-                actions = `<div class="request-actions"><button class="action-btn approve" data-id="${request.id}" data-action="accept">Accept Assignment</button></div>`;
-            } else if (isPharmacist && request.deliveryStatus === 'Accepted') {
-                actions = `<div class="request-actions"><button class="action-btn approve" data-id="${request.id}" data-action="deliver">Mark Delivered</button></div>`;
-            } else if (isPharmacist && request.deliveryStatus === 'Delivered') {
-                actions = `<div class="request-actions"><button class="action-btn complete" data-id="${request.id}" data-action="receive">Confirm Received</button></div>`;
+        if (!orderResponse.ok) {
+            const error = await orderResponse.json();
+            throw new Error(error.detail || 'Error creating order');
+        }
+
+        const order = await orderResponse.json();
+
+        // Create delivery
+        const deliveryResponse = await fetch(`${API_BASE_URL}/deliveries/`, {
+            method: 'POST',
+            headers: {
+                'Authorization': `Token ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                order: order.id,
+                address: deliveryNotes.value || 'Not specified',
+                delivery_date: new Date().toISOString()
+            })
+        });
+
+        if (!deliveryResponse.ok) {
+            throw new Error('Error creating delivery');
+        }
+
+        showAlert(`✅ Order placed successfully! Order ID: ${order.id}`, 'success');
+        deliveryQuantity.value = '';
+        deliveryNotes.value = '';
+
+        // Reload orders
+        setTimeout(() => {
+            loadOrders();
+        }, 1000);
+
+    } catch (error) {
+        console.error('Error:', error);
+        showAlert(`❌ ${error.message}`, 'error');
+    }
+});
+
+// Load and display patient orders
+async function loadOrders() {
+    try {
+        const token = localStorage.getItem('authToken');
+
+        const response = await fetch(`${API_BASE_URL}/orders/`, {
+            headers: {
+                'Authorization': `Token ${token}`
             }
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to load orders');
+        }
+
+        const ordersData = await response.json();
+        const orders = Array.isArray(ordersData) ? ordersData : ordersData.results || [];
+
+        if (!statusList) return;
+
+        if (orders.length === 0) {
+            statusList.innerHTML = '<div class="empty-state">No orders yet. Search and order medicines to get started!</div>';
+            return;
+        }
+
+        statusList.innerHTML = orders.map(order => {
+            const deliveryFee = order.delivery_requested ? 3000 : 0;
+            const totalPrice = (parseFloat(order.drug?.price || 0) * order.quantity) + deliveryFee;
 
             return `
                 <div class="request-item">
-                    <h4>${request.medicine}</h4>
+                    <h4>Order #${order.id} - ${order.drug?.name || 'Medicine'}</h4>
                     <div class="request-meta">
-                        <span class="request-badge ${request.status.toLowerCase()}">${request.status}</span>
-                        <span class="request-badge">Qty: ${request.quantity}</span>
-                        <span class="request-badge">${request.requestedAt}</span>
+                        <span class="request-badge" style="background: ${getStatusColor(order.status)}">${order.status}</span>
+                        <span class="request-badge">Qty: ${order.quantity}</span>
+                        <span class="request-badge">Total: TSh ${totalPrice.toFixed(2)}</span>
                     </div>
-                    <p>${request.note || 'No note provided.'}</p>
-                    ${request.deliveryPerson ? `<p><strong>Delivery Person:</strong> ${request.deliveryPerson}</p>` : ''}
-                    ${request.deliveryStatus ? `<p><strong>Delivery Status:</strong> ${request.deliveryStatus}</p>` : ''}
-                    ${isPharmacist && request.status === 'Approved' && !request.deliveryPerson ? '<p><strong>Next Step:</strong> Assign a delivery person.</p>' : ''}
-                    ${actions}
+                    <p><strong>Price per unit:</strong> TSh ${order.drug?.price || 0}</p>
+                    ${order.delivery_requested ? `<p><strong>Delivery Fee:</strong> TSh 3000</p>` : ''}
+                    <p><strong>Status:</strong> ${order.status}</p>
                 </div>
             `;
         }).join('');
-    } else {
-        statusList.innerHTML = '<div class="empty-state">No requests yet.</div>';
+
+    } catch (error) {
+        console.error('Error loading orders:', error);
+        if (statusList) {
+            statusList.innerHTML = '<div class="empty-state">Error loading orders. Please try again.</div>';
+        }
     }
 }
 
-function updateRequestStatus(id, status, noteText) {
-    const requests = getRequests();
-    const request = requests.find(item => item.id === id);
-
-    if (!request) return;
-
-    request.status = status;
-    if (noteText) {
-        request.note = request.note ? `${request.note}\n${noteText}` : noteText;
+function getStatusColor(status) {
+    switch (status) {
+        case 'pending': return '#ff9800';
+        case 'completed': return '#4caf50';
+        case 'cancelled': return '#f44336';
+        default: return '#2196f3';
     }
-
-    saveRequests(requests);
-    renderLists();
 }
 
-function updateDeliveryStage(id, stage, deliveryPerson = '') {
-    const requests = getRequests();
-    const request = requests.find(item => item.id === id);
-
-    if (!request) return;
-
-    request.deliveryStatus = stage;
-    if (deliveryPerson) {
-        request.deliveryPerson = deliveryPerson;
-    }
-
-    saveRequests(requests);
-    renderLists();
+// Initialize on page load
+window.addEventListener('load', function () {
+    checkAuth();
+    loadMedicineInfo();
+    loadOrders();
+});
+renderLists();
 }
 
 function deleteRequest(id) {

@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'smartDrugMedicineRequests';
+const API_BASE_URL = "http://127.0.0.1:8000/api";
 
 let deliveryTasks = [];
 
@@ -8,17 +8,14 @@ const enrouteCount = document.getElementById('enrouteCount');
 const deliveredCount = document.getElementById('deliveredCount');
 const tasksTable = document.getElementById('tasksTableBody');
 
-function getRequests() {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : [];
-}
-
-function saveRequests(requests) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
-}
-
-function getCurrentDeliveryPerson() {
-    return (localStorage.getItem('currentUserName') || '').trim();
+// Check authentication
+function checkAuth() {
+    const token = localStorage.getItem('authToken');
+    const role = localStorage.getItem('currentUserRole');
+    if (!token || role !== 'delivery_person') {
+        alert('Access denied. Delivery person only.');
+        window.location.href = '../html/login.html';
+    }
 }
 
 function getStatusBadge(status) {
@@ -29,57 +26,56 @@ function getStatusBadge(status) {
     if (normalized === 'en route' || normalized === 'accepted') {
         return '<span class="status-badge status-enroute">En Route</span>';
     }
-    if (normalized === 'delivered' || normalized === 'received') {
+    if (normalized === 'delivered') {
         return '<span class="status-badge status-delivered">Delivered</span>';
     }
     return `<span class="status-badge status-pending">${status}</span>`;
 }
 
-function mapDeliveryStatus(stage) {
-    const normalized = (stage || 'Assigned').toLowerCase();
-    if (normalized === 'assigned') return 'Pending';
-    if (normalized === 'accepted') return 'En Route';
-    if (normalized === 'delivered' || normalized === 'received') return 'Delivered';
-    return stage || 'Pending';
-}
+async function loadDeliveryTasks() {
+    try {
+        const token = localStorage.getItem('authToken');
 
-function getNextDeliveryStatus(currentStatus) {
-    const normalized = (currentStatus || 'Assigned').toLowerCase();
-    if (normalized === 'assigned') return 'Accepted';
-    if (normalized === 'accepted') return 'Delivered';
-    if (normalized === 'delivered') return 'Received';
-    return currentStatus || 'Assigned';
-}
+        const response = await fetch(`${API_BASE_URL}/deliveries/delivery_pending_orders/`, {
+            headers: {
+                'Authorization': `Token ${token}`
+            }
+        });
 
-function loadDeliveryTasks() {
-    const currentDeliveryPerson = getCurrentDeliveryPerson();
-    const requests = getRequests();
+        if (!response.ok) {
+            throw new Error('Failed to load deliveries');
+        }
 
-    deliveryTasks = requests
-        .filter(request => request.deliveryPerson && request.deliveryPerson.toLowerCase() === currentDeliveryPerson.toLowerCase())
-        .map(request => ({
-            id: request.id,
-            requestId: request.id,
-            medicine: request.medicine,
-            quantity: request.quantity,
-            customer: request.requestedBy || 'Customer',
-            address: request.address || 'Address pending',
-            pharmacy: request.pharmacy || 'Pharmacy',
-            rawStatus: request.deliveryStatus || 'Assigned',
-            status: mapDeliveryStatus(request.deliveryStatus || 'Assigned')
-        }))
-        .sort((a, b) => b.id - a.id);
+        const deliveries = await response.json();
+
+        deliveryTasks = deliveries.map(delivery => ({
+            id: delivery.id,
+            orderId: delivery.order.id,
+            medicine: delivery.order.drug?.name || 'Medicine',
+            quantity: delivery.order.quantity,
+            customer: delivery.order.patient?.username || 'Customer',
+            address: delivery.address || 'Address pending',
+            pharmacy: delivery.order.drug?.pharmacy?.name || 'Pharmacy',
+            status: delivery.status || 'pending',
+            deliveryFee: delivery.order.delivery_fee || 3000,
+            price: delivery.order.drug?.price || 0
+        }));
+
+    } catch (error) {
+        console.error('Error loading deliveries:', error);
+        deliveryTasks = [];
+    }
 }
 
 function updateSummary() {
     const total = deliveryTasks.length;
-    const pending = deliveryTasks.filter(task => task.status === 'Pending').length;
-    const enroute = deliveryTasks.filter(task => task.status === 'En Route').length;
-    const delivered = deliveryTasks.filter(task => task.status === 'Delivered').length;
+    const pending = deliveryTasks.filter(task => task.status === 'pending').length;
+    const accepted = deliveryTasks.filter(task => task.status === 'accepted').length;
+    const delivered = deliveryTasks.filter(task => task.status === 'delivered').length;
 
     deliveryCount.textContent = total;
     pendingCount.textContent = pending;
-    enrouteCount.textContent = enroute;
+    enrouteCount.textContent = accepted;
     deliveredCount.textContent = delivered;
 }
 
@@ -93,6 +89,7 @@ function renderTasks() {
 
     tasksTable.innerHTML = '';
     deliveryTasks.forEach(task => {
+        const totalPrice = (task.price * task.quantity) + task.deliveryFee;
         const row = document.createElement('tr');
         row.innerHTML = `
             <td>${task.id}</td>
@@ -102,8 +99,8 @@ function renderTasks() {
             <td>${task.medicine} x${task.quantity}</td>
             <td>${getStatusBadge(task.status)}</td>
             <td>
-                <button class="button" data-task-id="${task.id}" data-action="next">
-                    ${task.status === 'Pending' ? 'Accept Assignment' : task.status === 'En Route' ? 'Mark Delivered' : 'Completed'}
+                <button class="button" data-delivery-id="${task.id}" data-action="update">
+                    ${task.status === 'pending' ? 'Accept' : task.status === 'accepted' ? 'Mark Delivered' : 'Completed'}
                 </button>
             </td>
         `;
@@ -111,35 +108,62 @@ function renderTasks() {
     });
 }
 
-function advanceTask(taskId) {
-    const task = deliveryTasks.find(item => item.id === taskId);
-    if (!task) return;
+async function updateDeliveryStatus(deliveryId, newStatus) {
+    try {
+        const token = localStorage.getItem('authToken');
 
-    const requests = getRequests();
-    const request = requests.find(item => item.id === task.requestId);
-    if (!request) return;
+        const response = await fetch(`${API_BASE_URL}/deliveries/${deliveryId}/`, {
+            method: 'PATCH',
+            headers: {
+                'Authorization': `Token ${token}`,
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                status: newStatus
+            })
+        });
 
-    const nextStatus = getNextDeliveryStatus(task.rawStatus);
-    request.deliveryStatus = nextStatus;
+        if (!response.ok) {
+            throw new Error('Failed to update delivery');
+        }
 
-    if (nextStatus === 'Received') {
-        request.status = 'Completed';
+        // Reload tasks
+        await loadDeliveryTasks();
+        updateSummary();
+        renderTasks();
+
+    } catch (error) {
+        console.error('Error:', error);
+        alert('Error updating delivery status');
     }
+}
 
-    saveRequests(requests);
-    loadDeliveryTasks();
-    updateSummary();
-    renderTasks();
+function getNextStatus(currentStatus) {
+    switch (currentStatus) {
+        case 'pending':
+            return 'accepted';
+        case 'accepted':
+            return 'delivered';
+        default:
+            return currentStatus;
+    }
 }
 
 window.addEventListener('click', event => {
-    const button = event.target.closest('button[data-task-id]');
+    const button = event.target.closest('button[data-delivery-id]');
     if (!button) return;
-    const taskId = Number(button.dataset.taskId);
-    advanceTask(taskId);
+
+    const deliveryId = button.dataset.deliveryId;
+    const currentTask = deliveryTasks.find(t => t.id === parseInt(deliveryId));
+
+    if (currentTask) {
+        const nextStatus = getNextStatus(currentTask.status);
+        updateDeliveryStatus(deliveryId, nextStatus);
+    }
 });
 
 window.addEventListener('load', () => {
+    checkAuth();
     loadDeliveryTasks();
     updateSummary();
     renderTasks();

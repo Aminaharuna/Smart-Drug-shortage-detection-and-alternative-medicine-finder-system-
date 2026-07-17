@@ -1,10 +1,8 @@
-// Sample reports data
-let reports = [
-    { date: '2026-06-20', type: 'User Activity', description: 'New user registered', user: 'Khadija Ali', amount: '' },
-    { date: '2026-06-21', type: 'Medicine Stock', description: 'Paracetamol restocked', user: 'Admin', amount: '200' },
-    { date: '2026-06-22', type: 'Orders', description: 'Order #1234 placed', user: 'Maryam Ibrahim', amount: '45.00' },
-    { date: '2026-07-01', type: 'User Activity', description: 'Password reset', user: 'Latifa Abdul-mahir', amount: '' }
-];
+// Admin Reports - Data from API
+const API_BASE_URL = "http://127.0.0.1:8000/api";
+
+let reports = [];
+let allActivities = [];
 
 const startDate = document.getElementById('startDate');
 const endDate = document.getElementById('endDate');
@@ -13,6 +11,16 @@ const filterBtn = document.getElementById('filterBtn');
 const resetBtn = document.getElementById('resetBtn');
 const exportBtn = document.getElementById('exportCsv');
 const tableBody = document.getElementById('reportTableBody');
+
+// Check authentication
+function checkAuth() {
+    const token = localStorage.getItem('authToken');
+    const role = localStorage.getItem('currentUserRole');
+    if (!token || role !== 'admin') {
+        alert('Access denied. Admin only.');
+        window.location.href = '../html/login.html';
+    }
+}
 
 function displayReports(list) {
     tableBody.innerHTML = '';
@@ -27,7 +35,7 @@ function displayReports(list) {
             <td>${r.type}</td>
             <td>${r.description}</td>
             <td>${r.user}</td>
-            <td>${r.amount}</td>
+            <td>${r.amount || ''}</td>
         `;
         tableBody.appendChild(tr);
     });
@@ -36,10 +44,10 @@ function displayReports(list) {
 function filterReports() {
     let filtered = reports.slice();
     if (startDate.value) {
-        filtered = filtered.filter(r => r.date >= startDate.value);
+        filtered = filtered.filter(r => new Date(r.date) >= new Date(startDate.value));
     }
     if (endDate.value) {
-        filtered = filtered.filter(r => r.date <= endDate.value);
+        filtered = filtered.filter(r => new Date(r.date) <= new Date(endDate.value));
     }
     if (typeFilter.value) {
         filtered = filtered.filter(r => r.type === typeFilter.value);
@@ -55,27 +63,72 @@ function resetFilters() {
 }
 
 function exportCSV() {
-    const rows = [ ['Date','Type','Description','User','Amount'] ];
-    // use currently displayed rows
+    const rows = [['Date', 'Type', 'Description', 'User', 'Amount']];
     const trs = tableBody.querySelectorAll('tr');
     trs.forEach(tr => {
         const cols = Array.from(tr.querySelectorAll('td')).map(td => td.textContent.trim());
         if (cols.length) rows.push(cols);
     });
-    const csv = rows.map(r => r.map(c => '"' + c.replace(/"/g,'""') + '"').join(',')).join('\n');
+    const csv = rows.map(r => r.map(c => '"' + c.replace(/"/g, '""') + '"').join(',')).join('\n');
     const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'reports.csv';
+    a.download = 'admin_reports.csv';
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
 }
 
+async function loadReports() {
+    try {
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            console.log('No authentication token. Reports will be empty.');
+            displayReports([]);
+            return;
+        }
+
+        // Fetch user activities (new endpoint)
+        const activitiesRes = await fetch(`${API_BASE_URL}/users/user_activities/`, {
+            headers: { 'Authorization': `Token ${token}` }
+        });
+
+        let activities = [];
+        if (activitiesRes.ok) {
+            activities = await activitiesRes.json();
+        }
+
+        // Transform activities into report format
+        reports = [];
+
+        activities.forEach(activity => {
+            const timestamp = new Date(activity.timestamp);
+            reports.push({
+                date: timestamp.toISOString().split('T')[0],
+                type: 'User Activity',
+                description: `${activity.action}: ${activity.description || ''}`,
+                user: activity.user_email,
+                amount: ''
+            });
+        });
+
+        // Sort by date (newest first)
+        reports.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        displayReports(reports);
+    } catch (error) {
+        console.error('Error loading reports:', error);
+        displayReports([]);
+    }
+}
+
 filterBtn.addEventListener('click', filterReports);
 resetBtn.addEventListener('click', resetFilters);
 exportBtn.addEventListener('click', exportCSV);
 
-window.addEventListener('load', function(){ displayReports(reports); });
+window.addEventListener('load', function () {
+    checkAuth();
+    loadReports();
+});

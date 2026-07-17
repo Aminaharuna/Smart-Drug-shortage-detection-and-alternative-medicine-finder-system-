@@ -15,9 +15,9 @@ function getStoredPharmacies() {
     }
 
     const defaultPharmacies = [
-        { id: 1, name: "Zanzibar Pharmacy", location: "Stone Town", contact: "+255 712345678", email: "zanzibar.pharmacy@example.com", status: "Active", ownerEmail: "" },
-        { id: 2, name: "Island Health Pharmacy", location: "Mlandege", contact: "+255 713456789", email: "island.health@example.com", status: "Active", ownerEmail: "" },
-        { id: 3, name: "Ocean Care Pharmacy", location: "Forodhani", contact: "+255 714567890", email: "ocean.care@example.com", status: "Active", ownerEmail: "" }
+        { id: 1, name: "Zanzibar Pharmacy", location: "Stone Town", contact: "+255 712345678", email: "zanzibar.pharmacy@gmail.com", status: "Active", ownerEmail: "" },
+        { id: 2, name: "Island Health Pharmacy", location: "Mlandege", contact: "+255 713456789", email: "island.health@gmail.com", status: "Active", ownerEmail: "" },
+        { id: 3, name: "Ocean Care Pharmacy", location: "Forodhani", contact: "+255 714567890", email: "ocean.care@gmail.com", status: "Active", ownerEmail: "" }
     ];
 
     localStorage.setItem("smartDrugPharmacies", JSON.stringify(defaultPharmacies));
@@ -35,8 +35,8 @@ function getStoredUsers() {
         { id: 2, firstName: "Maryam", lastName: "Ibrahim", email: "maryamibrahim@gmail.com", phone: "+255 713456789", gender: "Female", role: "Pharmacist", password: "maryam123", status: "Active", approved: true, pharmacyIds: [1, 2] },
         { id: 3, firstName: "Ahmed", lastName: "Hassan", email: "ahmedhassan@gmail.com", phone: "+255 714567890", gender: "Male", role: "Delivery Person", password: "ahmed123", status: "Active", approved: true, pharmacyIds: [] },
         { id: 4, firstName: "Latifa", lastName: "Abdul", email: "latifaabdul@gmail.com", phone: "+255 715678901", gender: "Female", role: "Patient", password: "latifa123", status: "Active", approved: true, pharmacyIds: [] },
-        { id: 5, firstName: "Admin", lastName: "User", email: "admin@example.com", phone: "+255 700000000", gender: "Male", role: "Admin", password: "admin123", status: "Active", approved: true, pharmacyIds: [] },
-        { id: 6, firstName: "Salma", lastName: "Ali", email: "salma.owner@example.com", phone: "+255 722222222", gender: "Female", role: "Pharmacy Owner", password: "owner123", status: "Active", approved: true, pharmacyIds: [1] }
+        { id: 5, firstName: "Admin", lastName: "User", email: "admin@gmail.com", phone: "+255 700000000", gender: "Male", role: "Admin", password: "admin123", status: "Active", approved: true, pharmacyIds: [] },
+        { id: 6, firstName: "Salma", lastName: "Ali", email: "salma.owner@gmail.com", phone: "+255 722222222", gender: "Female", role: "Pharmacy Owner", password: "owner123", status: "Active", approved: true, pharmacyIds: [1] }
     ];
 
     localStorage.setItem("smartDrugUsers", JSON.stringify(defaultUsers));
@@ -160,7 +160,7 @@ if (registerForm) {
                 name,
                 location: location || "Not yet set",
                 contact: contact || "+255 700000000",
-                email: pharmacyEmail || `${name.toLowerCase().replace(/\s+/g, "")}@example.com`,
+                email: pharmacyEmail || `${name.toLowerCase().replace(/\s+/g, "")}@gmail.com`,
                 status: "Active",
                 ownerEmail: email
             }));

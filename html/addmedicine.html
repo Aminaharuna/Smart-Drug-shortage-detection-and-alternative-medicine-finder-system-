@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Add Medicine | Smart Drug Detection System</title>
   <link rel="stylesheet" href="../css/addmedicine.css">
 </head>
+
 <body>
   <div class="dashboard-container">
     <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
@@ -28,27 +30,32 @@
         <h2>Medicine Information</h2>
         <div id="alertBox" class="alert"></div>
         <form id="medicineForm">
-          <label for="medicineName">Medicine Name</label>
-          <input id="medicineName" name="medicineName" type="text" placeholder="Enter medicine name">
-          <label for="category">Category</label>
-          <select id="category" name="category">
-            <option value="">Select category</option>
-            <option value="Pain Relief">Pain Relief</option>
-            <option value="Antibiotic">Antibiotic</option>
-            <option value="Digestive">Digestive</option>
-            <option value="Supplement">Supplement</option>
+          <label for="pharmacy">Select Pharmacy</label>
+          <select id="pharmacy" name="pharmacy" required>
+            <option value="">Loading pharmacies...</option>
           </select>
-          <label for="quantity">Quantity</label>
-          <input id="quantity" name="quantity" type="number" min="1" placeholder="Enter quantity">
-          <label for="price">Price</label>
-          <input id="price" name="price" type="number" step="0.01" min="0" placeholder="Enter price">
+          <label for="medicineName">Medicine Name</label>
+          <input id="medicineName" name="medicineName" type="text" placeholder="Enter medicine name" required>
           <label for="description">Description</label>
-          <textarea id="description" name="description" placeholder="Add medicine description"></textarea>
-          <button id="addMedicineBtn" type="button">Add Medicine</button>
+          <textarea id="description" name="description" placeholder="Add medicine description" required></textarea>
+          <label for="quantity">Quantity</label>
+          <input id="quantity" name="quantity" type="number" min="1" placeholder="Enter quantity" required>
+          <label for="price">Price (TSH)</label>
+          <input id="price" name="price" type="number" step="0.01" min="0" placeholder="Enter price" required>
+          <label for="quality">Quality</label>
+          <select id="quality" name="quality" required>
+            <option value="">Select quality</option>
+            <option value="excellent">Excellent</option>
+            <option value="good">Good</option>
+            <option value="fair">Fair</option>
+            <option value="poor">Poor</option>
+          </select>
+          <button id="addMedicineBtn" type="submit">Add Medicine</button>
         </form>
       </section>
     </main>
   </div>
   <script src="../javascript/addmedicine.js"></script>
 </body>
+
 </html>

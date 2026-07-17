@@ -1,17 +1,10 @@
 /* ==================================
-   MANAGE USERS - JavaScript
+   MANAGE USERS - JavaScript (API-Based)
 ================================== */
 
-function getStoredUsers() {
-    const stored = localStorage.getItem("smartDrugUsers");
-    return stored ? JSON.parse(stored) : [];
-}
+const API_BASE_URL = "http://127.0.0.1:8000/api";
 
-function saveUsers() {
-    localStorage.setItem("smartDrugUsers", JSON.stringify(users));
-}
-
-let users = getStoredUsers();
+let users = [];
 let currentEditingId = null;
 
 // Get DOM elements
@@ -24,8 +17,23 @@ const usersTableBody = document.getElementById("usersTableBody");
 const searchInput = document.getElementById("searchInput");
 const roleFilter = document.getElementById("roleFilter");
 
+// Check authentication and role
+function checkAuth() {
+    const token = localStorage.getItem('authToken');
+    const role = localStorage.getItem('currentUserRole');
+    if (!token || role !== 'admin') {
+        alert('Access denied. Admin only.');
+        window.location.href = '../html/login.html';
+    }
+}
+
+window.addEventListener("load", function () {
+    checkAuth();
+    loadUsers();
+});
+
 // Open modal
-addUserBtn.addEventListener("click", function() {
+addUserBtn.addEventListener("click", function () {
     modal.style.display = "block";
     currentEditingId = null;
     createUserForm.reset();
@@ -33,23 +41,23 @@ addUserBtn.addEventListener("click", function() {
 });
 
 // Close modal
-closeBtn.addEventListener("click", function() {
+closeBtn.addEventListener("click", function () {
     modal.style.display = "none";
 });
 
-cancelBtn.addEventListener("click", function() {
+cancelBtn.addEventListener("click", function () {
     modal.style.display = "none";
 });
 
 // Close modal when clicking outside
-window.addEventListener("click", function(event) {
+window.addEventListener("click", function (event) {
     if (event.target == modal) {
         modal.style.display = "none";
     }
 });
 
 // Handle form submission
-createUserForm.addEventListener("submit", function(e) {
+createUserForm.addEventListener("submit", async function (e) {
     e.preventDefault();
 
     const firstName = document.getElementById("firstName").value.trim();
@@ -57,56 +65,56 @@ createUserForm.addEventListener("submit", function(e) {
     const email = document.getElementById("userEmail").value.trim();
     const phone = document.getElementById("userPhone").value.trim();
     const role = document.getElementById("userRole").value;
-    const status = document.getElementById("userStatus").value;
     const password = document.getElementById("userPassword").value.trim();
 
-    if (!firstName || !lastName || !email || !phone || !role || !status) {
-        alert("Please fill in all fields.");
+    if (!firstName || !email || !role) {
+        alert("Please fill in required fields.");
         return;
     }
 
-    if (currentEditingId) {
-        const user = users.find(u => u.id === currentEditingId);
-        if (user) {
-            user.firstName = firstName;
-            user.lastName = lastName;
-            user.email = email;
-            user.phone = phone;
-            user.role = role;
-            user.status = status;
-            user.approved = role !== "Pharmacist" || status === "Active";
-            if (password) {
-                user.password = password;
-            }
-            alert("User updated successfully!");
-        }
-    } else {
-        if (!password) {
+    try {
+        const token = localStorage.getItem('authToken');
+
+        if (!password && !currentEditingId) {
             alert("Please provide a password for the new user.");
             return;
         }
 
-        const newUser = {
-            id: users.length ? Math.max(...users.map(u => u.id)) + 1 : 1,
-            firstName,
-            lastName,
+        const userData = {
             email,
+            username: email.split('@')[0],
+            first_name: firstName,
+            last_name: lastName,
             phone,
-            role,
-            status: role === "Pharmacist" ? "Pending" : status,
-            password,
-            approved: role !== "Pharmacist",
-            pharmacyIds: []
+            role
         };
 
-        users.push(newUser);
-        alert("User created successfully!");
-    }
+        if (password) {
+            userData.password = password;
+            userData.password2 = password;
+        }
 
-    saveUsers();
-    modal.style.display = "none";
-    createUserForm.reset();
-    displayUsers(users);
+        const response = await fetch(`${API_BASE_URL}/users/register/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(userData)
+        });
+
+        if (response.ok) {
+            alert("User created successfully!");
+            modal.style.display = "none";
+            createUserForm.reset();
+            loadUsers();
+        } else {
+            const errorData = await response.json();
+            alert("Error: " + Object.values(errorData).flat().join(', '));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert("Error: " + error.message);
+    }
 });
 
 // Display users in table
@@ -120,22 +128,18 @@ function displayUsers(usersToDisplay) {
 
     usersToDisplay.forEach(user => {
         const row = document.createElement("tr");
-        const statusClass = user.status === "Active" ? "status-active" : user.status === "Pending" ? "status-suspended" : user.status === "Inactive" ? "status-inactive" : "status-suspended";
-        const approveButton = user.role === "Pharmacist" && user.status === "Pending"
-            ? `<button class="btn-edit" onclick="approveUser(${user.id})">Approve</button>`
-            : "";
+        const statusClass = user.is_active ? "status-active" : "status-inactive";
+        const statusText = user.approval_status ? user.approval_status : (user.is_active ? 'Active' : 'Inactive');
 
         row.innerHTML = `
-            <td>${user.firstName} ${user.lastName}</td>
+            <td>${user.first_name || user.username}</td>
             <td>${user.email}</td>
-            <td>${user.phone}</td>
+            <td>${user.phone || 'N/A'}</td>
             <td>${user.role}</td>
-            <td><span class="status-badge ${statusClass}">${user.status}</span></td>
+            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
             <td>
                 <div class="action-buttons">
                     <button class="btn-view" onclick="viewUser(${user.id})">View</button>
-                    <button class="btn-edit" onclick="editUser(${user.id})">Edit</button>
-                    ${approveButton}
                     <button class="btn-delete" onclick="deleteUser(${user.id})">Delete</button>
                 </div>
             </td>
@@ -149,45 +153,33 @@ function displayUsers(usersToDisplay) {
 function viewUser(userId) {
     const user = users.find(u => u.id === userId);
     if (user) {
-        alert(`User Details:\n\nName: ${user.firstName} ${user.lastName}\nEmail: ${user.email}\nPhone: ${user.phone}\nRole: ${user.role}\nStatus: ${user.status}`);
+        alert(`User Details:\n\nName: ${user.first_name || user.username}\nEmail: ${user.email}\nPhone: ${user.phone || 'N/A'}\nRole: ${user.role}\nStatus: ${user.approval_status || (user.is_active ? 'Active' : 'Inactive')}`);
     }
-}
-
-// Edit user
-function editUser(userId) {
-    const user = users.find(u => u.id === userId);
-    if (user) {
-        currentEditingId = userId;
-        document.querySelector(".modal-content h2").textContent = "Edit User";
-        document.getElementById("firstName").value = user.firstName;
-        document.getElementById("lastName").value = user.lastName;
-        document.getElementById("userEmail").value = user.email;
-        document.getElementById("userPhone").value = user.phone;
-        document.getElementById("userRole").value = user.role;
-        document.getElementById("userStatus").value = user.status;
-        document.getElementById("userPassword").value = "";
-        modal.style.display = "block";
-    }
-}
-
-function approveUser(userId) {
-    const user = users.find(u => u.id === userId);
-    if (!user) return;
-
-    user.status = "Active";
-    user.approved = true;
-    saveUsers();
-    displayUsers(users);
-    alert(`Approved ${user.firstName} ${user.lastName}.`);
 }
 
 // Delete user
-function deleteUser(userId) {
+async function deleteUser(userId) {
     if (confirm("Are you sure you want to delete this user?")) {
-        users = users.filter(u => u.id !== userId);
-        saveUsers();
-        alert("User deleted successfully!");
-        displayUsers(users);
+        try {
+            const token = localStorage.getItem('authToken');
+            const response = await fetch(`${API_BASE_URL}/users/${userId}/`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Token ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                alert("User deleted successfully!");
+                loadUsers();
+            } else {
+                alert("Error deleting user.");
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert("Error: " + error.message);
+        }
     }
 }
 
@@ -197,15 +189,53 @@ function filterUsers() {
     const selectedRole = roleFilter.value;
 
     let filteredUsers = users.filter(user => {
-        const matchesSearch = user.firstName.toLowerCase().includes(searchTerm) ||
-                            user.lastName.toLowerCase().includes(searchTerm) ||
-                            user.email.toLowerCase().includes(searchTerm);
+        const userName = user.first_name || user.username || '';
+        const matchesSearch = userName.toLowerCase().includes(searchTerm) ||
+            user.email.toLowerCase().includes(searchTerm);
         const matchesRole = selectedRole === "" || user.role === selectedRole;
-
         return matchesSearch && matchesRole;
     });
 
     displayUsers(filteredUsers);
+}
+
+searchInput.addEventListener("keyup", filterUsers);
+roleFilter.addEventListener("change", filterUsers);
+
+async function loadUsers() {
+    try {
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            displayUsers([]);
+            return;
+        }
+
+        // Use the new admin endpoint
+        const response = await fetch(`${API_BASE_URL}/users/all_users/`, {
+            headers: {
+                'Authorization': `Token ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            users = data.users || [];
+            displayUsers(users);
+        } else {
+            console.error('Error loading users');
+            displayUsers([]);
+        }
+    } catch (error) {
+        console.error('Error loading users:', error);
+        displayUsers([]);
+    }
+}
+
+return matchesSearch && matchesRole;
+    });
+
+displayUsers(filteredUsers);
 }
 
 // Add event listeners for search and filter
@@ -213,6 +243,6 @@ searchInput.addEventListener("keyup", filterUsers);
 roleFilter.addEventListener("change", filterUsers);
 
 // Initialize - display all users on page load
-window.addEventListener("load", function() {
+window.addEventListener("load", function () {
     displayUsers(users);
 });

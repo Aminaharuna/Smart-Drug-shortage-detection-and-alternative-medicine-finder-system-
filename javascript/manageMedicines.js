@@ -1,40 +1,10 @@
 /* ==================================
-   MANAGE MEDICINES - JavaScript
+   MANAGE MEDICINES - JavaScript (API-Based)
 ================================== */
 
-let medicines = [
-    {
-        id: 1,
-        name: "Paracetamol",
-        category: "Pain Relief",
-        manufacturer: "PharmaCare",
-        price: 3.50,
-        quantity: 200,
-        expiry: "2026-12-31",
-        status: "Available"
-    },
-    {
-        id: 2,
-        name: "Amoxicillin",
-        category: "Antibiotic",
-        manufacturer: "HealthMeds",
-        price: 5.00,
-        quantity: 20,
-        expiry: "2025-08-15",
-        status: "Low Stock"
-    },
-    {
-        id: 3,
-        name: "Cough Syrup",
-        category: "Cold & Flu",
-        manufacturer: "Wellbeing Pharmaceuticals",
-        price: 7.25,
-        quantity: 0,
-        expiry: "2025-11-01",
-        status: "Out of Stock"
-    }
-];
+const API_BASE_URL = "http://127.0.0.1:8000/api";
 
+let medicines = [];
 let currentMedicineId = null;
 
 const medicineModal = document.getElementById("medicineModal");
@@ -75,14 +45,18 @@ function displayMedicines(list) {
 
     list.forEach(medicine => {
         const row = document.createElement("tr");
+        const price = parseFloat(medicine.price || 0).toFixed(2);
+        const quantity = parseInt(medicine.quantity || 0);
+        const status = medicine.status || "Available";
+
         row.innerHTML = `
             <td>${medicine.name}</td>
-            <td>${medicine.category}</td>
-            <td>${medicine.manufacturer}</td>
-            <td>$${medicine.price.toFixed(2)}</td>
-            <td>${medicine.quantity}</td>
-            <td>${medicine.expiry}</td>
-            <td><span class="status-badge ${getStatusClass(medicine.status)}">${medicine.status}</span></td>
+            <td>${medicine.category || 'N/A'}</td>
+            <td>${medicine.manufacturer || 'N/A'}</td>
+            <td>$${price}</td>
+            <td>${quantity}</td>
+            <td>${medicine.expiry_date || 'N/A'}</td>
+            <td><span class="status-badge ${getStatusClass(status)}">${status}</span></td>
             <td>
                 <div class="action-buttons">
                     <button class="btn-view" onclick="viewMedicine(${medicine.id})">View</button>
@@ -102,7 +76,8 @@ function getMedicineById(id) {
 function viewMedicine(id) {
     const medicine = getMedicineById(id);
     if (!medicine) return;
-    alert(`Medicine Details:\n\nName: ${medicine.name}\nCategory: ${medicine.category}\nManufacturer: ${medicine.manufacturer}\nPrice: $${medicine.price.toFixed(2)}\nQuantity: ${medicine.quantity}\nExpiry: ${medicine.expiry}\nStatus: ${medicine.status}`);
+    const price = parseFloat(medicine.price || 0).toFixed(2);
+    alert(`Medicine Details:\n\nName: ${medicine.name}\nCategory: ${medicine.category || 'N/A'}\nManufacturer: ${medicine.manufacturer || 'N/A'}\nPrice: $${price}\nQuantity: ${medicine.quantity || 0}\nExpiry: ${medicine.expiry_date || 'N/A'}\nStatus: ${medicine.status || 'N/A'}`);
 }
 
 function editMedicine(id) {
@@ -110,21 +85,39 @@ function editMedicine(id) {
     if (!medicine) return;
     currentMedicineId = id;
     document.getElementById("medicineName").value = medicine.name;
-    document.getElementById("medicineCategory").value = medicine.category;
-    document.getElementById("medicineManufacturer").value = medicine.manufacturer;
-    document.getElementById("medicinePrice").value = medicine.price;
-    document.getElementById("medicineQuantity").value = medicine.quantity;
-    document.getElementById("medicineExpiry").value = medicine.expiry;
-    document.getElementById("medicineStatus").value = medicine.status;
+    document.getElementById("medicineCategory").value = medicine.category || '';
+    document.getElementById("medicineManufacturer").value = medicine.manufacturer || '';
+    document.getElementById("medicinePrice").value = medicine.price || 0;
+    document.getElementById("medicineQuantity").value = medicine.quantity || 0;
+    document.getElementById("medicineExpiry").value = medicine.expiry_date || '';
+    document.getElementById("medicineStatus").value = medicine.status || 'Available';
     openModal("Edit Medicine");
 }
 
-function deleteMedicine(id) {
+async function deleteMedicine(id) {
     const medicine = getMedicineById(id);
     if (!medicine) return;
     if (confirm(`Delete ${medicine.name}? This cannot be undone.`)) {
-        medicines = medicines.filter(item => item.id !== id);
-        displayMedicines(medicines);
+        try {
+            const token = localStorage.getItem('authToken');
+            const response = await fetch(`${API_BASE_URL}/drugs/${id}/`, {
+                method: 'DELETE',
+                headers: {
+                    'Authorization': `Token ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                alert("Medicine deleted successfully.");
+                loadMedicines();
+            } else {
+                alert("Error deleting medicine.");
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert("Error: " + error.message);
+        }
     }
 }
 
@@ -133,8 +126,9 @@ function filterMedicines() {
     const selectedStatus = statusFilter.value;
 
     const filtered = medicines.filter(medicine => {
-        const matchesText = medicine.name.toLowerCase().includes(searchText) || medicine.category.toLowerCase().includes(searchText);
-        const matchesStatus = selectedStatus === "" || medicine.status === selectedStatus;
+        const matchesText = medicine.name.toLowerCase().includes(searchText) ||
+            (medicine.category || '').toLowerCase().includes(searchText);
+        const matchesStatus = selectedStatus === "" || (medicine.status || "Available") === selectedStatus;
         return matchesText && matchesStatus;
     });
 
@@ -156,7 +150,7 @@ window.addEventListener("click", function (event) {
     }
 });
 
-medicineForm.addEventListener("submit", function (event) {
+medicineForm.addEventListener("submit", async function (event) {
     event.preventDefault();
 
     const name = document.getElementById("medicineName").value.trim();
@@ -172,40 +166,101 @@ medicineForm.addEventListener("submit", function (event) {
         return;
     }
 
-    if (currentMedicineId) {
-        const medicine = getMedicineById(currentMedicineId);
-        if (medicine) {
-            medicine.name = name;
-            medicine.category = category;
-            medicine.manufacturer = manufacturer;
-            medicine.price = price;
-            medicine.quantity = quantity;
-            medicine.expiry = expiry;
-            medicine.status = status;
-            alert("Medicine updated successfully.");
-        }
-    } else {
-        const newMedicine = {
-            id: medicines.length ? Math.max(...medicines.map(item => item.id)) + 1 : 1,
-            name,
-            category,
-            manufacturer,
-            price,
-            quantity,
-            expiry,
-            status
-        };
-        medicines.push(newMedicine);
-        alert("Medicine added successfully.");
-    }
+    try {
+        const token = localStorage.getItem('authToken');
 
-    closeModal();
-    displayMedicines(medicines);
+        if (currentMedicineId) {
+            // Update existing medicine
+            const response = await fetch(`${API_BASE_URL}/drugs/${currentMedicineId}/`, {
+                method: 'PATCH',
+                headers: {
+                    'Authorization': `Token ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name,
+                    category,
+                    manufacturer,
+                    price,
+                    quantity,
+                    expiry_date: expiry,
+                    status
+                })
+            });
+
+            if (response.ok) {
+                alert("Medicine updated successfully.");
+            } else {
+                alert("Error updating medicine.");
+                return;
+            }
+        } else {
+            // Create new medicine
+            const response = await fetch(`${API_BASE_URL}/drugs/`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Token ${token}`,
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    name,
+                    category,
+                    manufacturer,
+                    price,
+                    quantity,
+                    expiry_date: expiry,
+                    status
+                })
+            });
+
+            if (response.ok) {
+                alert("Medicine added successfully.");
+            } else {
+                const errorData = await response.json();
+                alert("Error: " + Object.values(errorData).flat().join(', '));
+                return;
+            }
+        }
+
+        closeModal();
+        loadMedicines();
+    } catch (error) {
+        console.error('Error:', error);
+        alert("Error: " + error.message);
+    }
 });
 
 searchInput.addEventListener("keyup", filterMedicines);
 statusFilter.addEventListener("change", filterMedicines);
 
+async function loadMedicines() {
+    try {
+        const token = localStorage.getItem('authToken');
+        if (!token) {
+            displayMedicines([]);
+            return;
+        }
+
+        const response = await fetch(`${API_BASE_URL}/drugs/`, {
+            headers: {
+                'Authorization': `Token ${token}`,
+                'Content-Type': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            medicines = await response.json();
+            displayMedicines(medicines);
+        } else {
+            console.error('Error loading medicines');
+            displayMedicines([]);
+        }
+    } catch (error) {
+        console.error('Error loading medicines:', error);
+        displayMedicines([]);
+    }
+}
+
 window.addEventListener("load", function () {
-    displayMedicines(medicines);
+    loadMedicines();
 });

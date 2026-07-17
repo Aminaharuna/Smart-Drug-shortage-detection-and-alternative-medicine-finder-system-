@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manage Pharmacies | Smart Drug Detection System</title>
   <link rel="stylesheet" href="../css/managePharmacies.css">
 </head>
+
 <body>
   <div class="dashboard-container">
     <input type="checkbox" id="sidebarToggle" class="sidebar-toggle-checkbox">
@@ -27,25 +29,71 @@
         <p>View pharmacy records, update contact details, and track pharmacy status.</p>
       </header>
       <section class="action-bar">
-        <button class="add-btn" type="button">+ Add Pharmacy</button>
+        <button class="add-btn" id="addPharmacyBtn" type="button">+ Add Pharmacy</button>
         <div class="search-filter">
-          <input type="text" placeholder="Search by name or location...">
-          <select><option>All Statuses</option><option>Active</option><option>Inactive</option></select>
+          <input type="text" id="searchInput" placeholder="Search by name or location...">
+          <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
         </div>
       </section>
       <section class="pharmacies-section">
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Name</th><th>Location</th><th>Contact</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>
-              <tr><td>Zanzibar Pharmacy</td><td>Stone Town</td><td>+255 712345678</td><td>zanzibar.pharmacy@example.com</td><td><span class="status-badge status-active">Active</span></td><td class="action-buttons"><button class="btn-view">View</button><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></td></tr>
-              <tr><td>Island Health Pharmacy</td><td>Mlandege</td><td>+255 713456789</td><td>island.health@example.com</td><td><span class="status-badge status-inactive">Inactive</span></td><td class="action-buttons"><button class="btn-view">View</button><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></td></tr>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Location</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="pharmaciesTableBody">
+              <tr>
+                <td colspan="6" style="text-align: center; padding: 20px;">Loading pharmacies from database...</td>
+              </tr>
             </tbody>
           </table>
         </div>
       </section>
     </main>
   </div>
+
+  <!-- Pharmacy Modal -->
+  <div id="pharmacyModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="modalTitle">Add Pharmacy</h2>
+      <form id="pharmacyForm">
+        <div class="form-group">
+          <label for="pharmacyName">Pharmacy Name</label>
+          <input type="text" id="pharmacyName" name="pharmacyName" placeholder="Enter pharmacy name" required>
+        </div>
+        <div class="form-group">
+          <label for="pharmacyLocation">Location/Address</label>
+          <input type="text" id="pharmacyLocation" name="pharmacyLocation" placeholder="Enter location" required>
+        </div>
+        <div class="form-group">
+          <label for="pharmacyContact">Contact/Owner</label>
+          <input type="text" id="pharmacyContact" name="pharmacyContact" placeholder="Enter contact name" required>
+        </div>
+        <div class="form-group">
+          <label for="pharmacyEmail">Email</label>
+          <input type="email" id="pharmacyEmail" name="pharmacyEmail" placeholder="Enter email" required>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-submit">Save Pharmacy</button>
+          <button type="button" class="btn-cancel" id="cancelPharmacyBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script src="../javascript/managePharmacies.js"></script>
 </body>
+
 </html>

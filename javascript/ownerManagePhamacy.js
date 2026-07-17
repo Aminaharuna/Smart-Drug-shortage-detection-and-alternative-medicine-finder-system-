@@ -46,39 +46,91 @@ function renderOwnerPharmacies(owner) {
     ownerPharmaciesList.appendChild(list);
 }
 
-function renderPendingPharmacists(owner) {
-    const users = getStoredUsers();
-    const pharmacies = getStoredPharmacies();
-    const ownerPharmacyIds = pharmacies.filter((pharmacy) => pharmacy.ownerEmail && pharmacy.ownerEmail.toLowerCase() === owner?.email?.toLowerCase()).map((pharmacy) => pharmacy.id);
+async function renderPendingPharmacists(owner) {
+    const token = localStorage.getItem("authToken");
+    pendingPharmacistsList.innerHTML = "<p>Loading pending requests...</p>";
 
-    const pending = users.filter((user) => user.role === "Pharmacist" && user.status === "Pending" && user.pharmacyIds?.some((id) => ownerPharmacyIds.includes(id)));
-    pendingPharmacistsList.innerHTML = "";
-
-    if (!pending.length) {
-        pendingPharmacistsList.innerHTML = "<p>No pharmacist requests are waiting for approval.</p>";
+    if (!token) {
+        pendingPharmacistsList.innerHTML = "<p>Please log in as a pharmacy owner.</p>";
         return;
     }
 
-    const list = document.createElement("ul");
-    pending.forEach((user) => {
-        const item = document.createElement("li");
-        item.innerHTML = `<strong>${user.firstName} ${user.lastName}</strong> (${user.email})<br>Selected pharmacies: ${user.pharmacyIds?.map((id) => pharmacies.find((pharmacy) => pharmacy.id === id)?.name || id).join(", ")}<br><button type="button" onclick="approvePharmacist(${user.id})">Approve</button>`;
-        list.appendChild(item);
-    });
+    try {
+        const response = await fetch(`${API_BASE_URL}/users/pending_pharmacists/`, {
+            headers: {
+                "Authorization": `Token ${token}`
+            }
+        });
 
-    pendingPharmacistsList.appendChild(list);
+        if (!response.ok) {
+            throw new Error("Unable to load pending pharmacists");
+        }
+
+        const pending = await response.json();
+        pendingPharmacistsList.innerHTML = "";
+
+        if (!pending.length) {
+            pendingPharmacistsList.innerHTML = "<p>No pharmacist requests are waiting for approval.</p>";
+            return;
+        }
+
+        const list = document.createElement("ul");
+        pending.forEach((user) => {
+            const item = document.createElement("li");
+            item.innerHTML = `<strong>${user.first_name || user.username || user.email}</strong> (${user.email})<br>Assigned pharmacies: ${user.assigned_pharmacy_ids?.join(", ") || "None"}<br><button type="button" onclick="approvePharmacist(${user.id})">Approve</button> <button type="button" onclick="rejectPharmacist(${user.id})">Reject</button>`;
+            list.appendChild(item);
+        });
+
+        pendingPharmacistsList.appendChild(list);
+    } catch (error) {
+        pendingPharmacistsList.innerHTML = "<p>Unable to load pending pharmacists.</p>";
+    }
 }
 
-function approvePharmacist(userId) {
-    const users = getStoredUsers();
-    const user = users.find((entry) => entry.id === userId);
-    if (!user) return;
+async function approvePharmacist(userId) {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
 
-    user.status = "Active";
-    user.approved = true;
-    saveUsers(users);
-    renderPendingPharmacists(getCurrentOwner());
-    alert(`${user.firstName} ${user.lastName} has been approved.`);
+    try {
+        const response = await fetch(`${API_BASE_URL}/users/${userId}/approve_pharmacist/`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Token ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Approval failed");
+        }
+
+        await renderPendingPharmacists(getCurrentOwner());
+        alert("Pharmacist approved successfully.");
+    } catch (error) {
+        alert("Unable to approve pharmacist.");
+    }
+}
+
+async function rejectPharmacist(userId) {
+    const token = localStorage.getItem("authToken");
+    if (!token) return;
+
+    try {
+        const response = await fetch(`${API_BASE_URL}/users/${userId}/reject_pharmacist/`, {
+            method: "POST",
+            headers: {
+                "Authorization": `Token ${token}`
+            }
+        });
+
+        if (!response.ok) {
+            throw new Error("Rejection failed");
+        }
+
+        await renderPendingPharmacists(getCurrentOwner());
+        alert("Pharmacist rejected successfully.");
+    } catch (error) {
+        alert("Unable to reject pharmacist.");
+    }
 }
 
 if (logoInput) {

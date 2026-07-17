@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login | Smart Drug Detection System</title>
   <link rel="stylesheet" href="../css/stylelogin.css">
 </head>
+
 <body>
   <div class="login-container">
     <div class="login-card">
@@ -16,12 +18,26 @@
       <form id="loginForm" autocomplete="off" novalidate>
         <p class="welcome-text">Please enter your account details.</p>
         <div class="input-group">
-          <label>Email Address</label>
-          <input type="email" id="email" name="email" autocomplete="off" data-lpignore="true" data-bwignore="true" autocapitalize="none" spellcheck="false">
+          <label>Email or Username</label>
+          <input type="text" id="login" name="login" placeholder="Enter email or username" autocomplete="off"
+            data-lpignore="true" data-bwignore="true" autocapitalize="none" spellcheck="false" required>
         </div>
         <div class="input-group">
           <label>Password</label>
-          <input type="text" id="password" name="userPassword" placeholder="Enter your password" required autocomplete="off" data-lpignore="true" data-bwignore="true" autocapitalize="none" spellcheck="false" style="-webkit-text-security: disc; -moz-text-security: disc;">
+          <input type="text" id="password" name="userPassword" placeholder="Enter your password" required
+            autocomplete="off" data-lpignore="true" data-bwignore="true" autocapitalize="none" spellcheck="false"
+            style="-webkit-text-security: disc; -moz-text-security: disc;">
+        </div>
+        <div class="input-group">
+          <label>Login As (Optional)</label>
+          <select id="role" name="role">
+            <option value="">-- Auto Detect Role --</option>
+            <option value="patient">Patient</option>
+            <option value="pharmacist">Pharmacist</option>
+            <option value="delivery_person">Delivery Person</option>
+            <option value="pharmacy_owner">Pharmacy Owner</option>
+            <option value="admin">Admin</option>
+          </select>
         </div>
         <div class="remember-section">
           <label><input type="checkbox"> Remember Me</label>
@@ -34,6 +50,7 @@
       </div>
     </div>
   </div>
-  <script src="../javascript/scriptlogin.js"></script>
+  <script src="../javascript/scriptlogin-api.js"></script>
 </body>
+
 </html>
