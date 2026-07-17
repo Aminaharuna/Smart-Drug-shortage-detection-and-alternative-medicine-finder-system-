@@ -88,7 +88,7 @@
                   <tr>
                     <td>${med.name}</td>
                     <td>${med.description}</td>
-                    <td>\$${Number(med.price).toFixed(2)}</td>
+                    <td>TSh ${Number(med.price).toFixed(2)}</td>
                     <td>${med.quantity}</td>
                     <td><span class="quality-badge quality-${med.quality}">${med.quality.charAt(0).toUpperCase() + med.quality.slice(1)}</span></td>
                   </tr>

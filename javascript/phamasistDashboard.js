@@ -2,11 +2,16 @@
    PHARMACIST DASHBOARD
 ================================== */
 
+const API_BASE_URL = 'http://127.0.0.1:8000/api';
 const STORAGE_KEY = 'smartDrugMedicineRequests';
 const addMedicineButton = document.querySelector('.add-btn');
 const requestContainer = document.getElementById('pharmacistDeliveryRequests');
 const pendingRequestsCount = document.getElementById('pendingRequestsCount');
 const dashboardHeading = document.querySelector('.dashboard-header h1');
+const inventoryTableBody = document.getElementById('inventoryTableBody');
+const totalMedicinesCount = document.getElementById('totalMedicinesCount');
+const availableStockCount = document.getElementById('availableStockCount');
+const lowStockCount = document.getElementById('lowStockCount');
 
 function getCurrentPharmacyIds() {
     const stored = localStorage.getItem('currentUserPharmacyIds');
@@ -62,6 +67,76 @@ function getRequests() {
 
 function saveRequests(requests) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(requests));
+}
+
+async function loadPharmacistMedicines() {
+    try {
+        const token = localStorage.getItem('authToken');
+        const response = await fetch(`${API_BASE_URL}/drugs/pharmacist_medicines/`, {
+            headers: { Authorization: `Token ${token}` }
+        });
+
+        if (!response.ok) {
+            throw new Error('Unable to load pharmacist medicines');
+        }
+
+        const medicines = await response.json();
+        renderInventory(medicines);
+        return medicines;
+    } catch (error) {
+        console.error('Error loading pharmacist medicines:', error);
+        if (inventoryTableBody) {
+            inventoryTableBody.innerHTML = '<tr><td colspan="5">Unable to load real stock data. Please make sure the backend is running.</td></tr>';
+        }
+        return [];
+    }
+}
+
+function renderInventory(medicines) {
+    if (dashboardHeading) {
+        dashboardHeading.textContent = `Welcome, ${getCurrentPharmacyName()}`;
+    }
+
+    const inventory = Array.isArray(medicines) ? medicines : [];
+    const totalQuantity = inventory.reduce((sum, medicine) => sum + Number(medicine.quantity || 0), 0);
+    const lowStockItems = inventory.filter((medicine) => Number(medicine.quantity || 0) < 10).length;
+
+    if (totalMedicinesCount) {
+        totalMedicinesCount.textContent = inventory.length;
+    }
+
+    if (availableStockCount) {
+        availableStockCount.textContent = totalQuantity;
+    }
+
+    if (lowStockCount) {
+        lowStockCount.textContent = lowStockItems;
+    }
+
+    if (pendingRequestsCount) {
+        pendingRequestsCount.textContent = getVisibleRequests().filter(req => req.status === 'Pending').length;
+    }
+
+    if (!inventoryTableBody) return;
+
+    if (!inventory.length) {
+        inventoryTableBody.innerHTML = '<tr><td colspan="5">No medicines have been added for your assigned pharmacy yet.</td></tr>';
+        return;
+    }
+
+    inventoryTableBody.innerHTML = inventory.map((medicine) => {
+        const quantity = Number(medicine.quantity || 0);
+        const status = quantity < 10 ? 'Low Stock' : 'Available';
+        return `
+            <tr>
+                <td>${medicine.name || 'Unnamed medicine'}</td>
+                <td>${medicine.description || 'No description'}</td>
+                <td>${quantity}</td>
+                <td>${status}</td>
+                <td><button class="action-btn" onclick="window.location.href='addmedicine.html'">Update</button></td>
+            </tr>
+        `;
+    }).join('');
 }
 
 function renderDeliveryRequests() {
@@ -130,7 +205,7 @@ function updateRequestStatus(id, status, noteText) {
 }
 
 if (addMedicineButton) {
-    addMedicineButton.addEventListener('click', function() {
+    addMedicineButton.addEventListener('click', function () {
         alert('Open Add Medicine Form');
         // Later Django will redirect to add medicine page
     });
@@ -168,4 +243,9 @@ if (requestContainer) {
     });
 }
 
-renderDeliveryRequests();
+async function initializeDashboard() {
+    renderDeliveryRequests();
+    await loadPharmacistMedicines();
+}
+
+initializeDashboard();

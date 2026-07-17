@@ -53,7 +53,7 @@ function displayMedicines(list) {
             <td>${medicine.name}</td>
             <td>${medicine.category || 'N/A'}</td>
             <td>${medicine.manufacturer || 'N/A'}</td>
-            <td>$${price}</td>
+            <td>TSh ${price}</td>
             <td>${quantity}</td>
             <td>${medicine.expiry_date || 'N/A'}</td>
             <td><span class="status-badge ${getStatusClass(status)}">${status}</span></td>
@@ -77,7 +77,7 @@ function viewMedicine(id) {
     const medicine = getMedicineById(id);
     if (!medicine) return;
     const price = parseFloat(medicine.price || 0).toFixed(2);
-    alert(`Medicine Details:\n\nName: ${medicine.name}\nCategory: ${medicine.category || 'N/A'}\nManufacturer: ${medicine.manufacturer || 'N/A'}\nPrice: $${price}\nQuantity: ${medicine.quantity || 0}\nExpiry: ${medicine.expiry_date || 'N/A'}\nStatus: ${medicine.status || 'N/A'}`);
+    alert(`Medicine Details:\n\nName: ${medicine.name}\nCategory: ${medicine.category || 'N/A'}\nManufacturer: ${medicine.manufacturer || 'N/A'}\nPrice: TSh ${price}\nQuantity: ${medicine.quantity || 0}\nExpiry: ${medicine.expiry_date || 'N/A'}\nStatus: ${medicine.status || 'N/A'}`);
 }
 
 function editMedicine(id) {

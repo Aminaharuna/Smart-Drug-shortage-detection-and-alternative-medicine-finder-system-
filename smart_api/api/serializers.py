@@ -2,6 +2,24 @@ from rest_framework import serializers
 from django.contrib.auth import authenticate
 from .models import User, Pharmacy, Drugs, Order, Delivery, Payment, ActivityLog
 
+
+def normalize_role(role):
+    if not role:
+        return role
+
+    normalized = str(role).strip().lower()
+    role_mapping = {
+        'patient': 'patient',
+        'pharmacist': 'pharmacist',
+        'pharmacy owner': 'pharmacy_owner',
+        'pharmacy_owner': 'pharmacy_owner',
+        'delivery person': 'delivery_person',
+        'delivery_person': 'delivery_person',
+        'admin': 'admin',
+    }
+    return role_mapping.get(normalized, normalized)
+
+
 class UserSerializer(serializers.ModelSerializer):
     assigned_pharmacy_ids = serializers.SerializerMethodField()
 
@@ -16,6 +34,7 @@ class UserSerializer(serializers.ModelSerializer):
 class UserRegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, min_length=6)
     password2 = serializers.CharField(write_only=True, min_length=6)
+    role = serializers.CharField(write_only=True)
     pharmacy_name = serializers.CharField(required=False, allow_blank=True)
     pharmacy_address = serializers.CharField(required=False, allow_blank=True)
     pharmacy_contact = serializers.CharField(required=False, allow_blank=True)
@@ -26,11 +45,16 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         model = User
         fields = ['email', 'username', 'password', 'password2', 'phone', 'role', 'pharmacy_name', 'pharmacy_address', 'pharmacy_contact', 'pharmacy_email', 'selected_pharmacy_ids']
 
+    def validate_role(self, value):
+        return normalize_role(value)
+
     def validate(self, data):
         if data['password'] != data['password2']:
             raise serializers.ValidationError({'password': 'Passwords do not match'})
 
-        role = data.get('role')
+        role = normalize_role(data.get('role'))
+        data['role'] = role
+
         if role == 'pharmacist' and not data.get('selected_pharmacy_ids'):
             raise serializers.ValidationError({'selected_pharmacy_ids': 'Select at least one pharmacy to work with.'})
 
